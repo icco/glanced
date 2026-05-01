@@ -1,40 +1,30 @@
 name: CI
-
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
-
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - uses: android-actions/setup-android@v3
-
       - name: Install dependencies
         run: npm ci
-
       - name: Lint
         run: npm run lint
-
       - name: Unit tests
         run: npm test
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-
       - name: Assemble Android debug
         run: cd android && ./gradlew assembleDebug --no-daemon
