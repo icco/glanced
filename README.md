@@ -1,3 +1,48 @@
 # Glanced
 
-This is a react native android app for managing tasks. Inspired by https://sindresorhus.com/one-task and https://sindresorhus.com/one-thing, it has a widget of your top task. And then in the app for adding, rearranging and deleting tasks.
+React Native **Android** app for a short task queue with a **home screen widget**: the widget shows your **top task**; **tap the widget** to mark it done and show the next one. Manage tasks in the app (add, reorder, remove).
+
+Inspired by [One Task](https://sindresorhus.com/one-task) and [One Thing](https://sindresorhus.com/one-thing).
+
+## Requirements
+
+- Node.js **22+**
+- **JDK 17** and Android SDK (Android Studio) for local Android builds
+
+## Run locally
+
+```bash
+npm install
+npm start
+# other terminal:
+npm run android
+```
+
+After installing, long-press the home screen → **Widgets** → add **Glanced**.
+
+## Data & widget
+
+Tasks are stored in app `SharedPreferences` as JSON so the **widget and app stay in sync** (including completions from the widget). When the queue is empty, tapping the widget opens the app.
+
+## CI / Play release
+
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, tests, and `assembleDebug` on every PR to `main`.
+
+**Signed AAB** (`.github/workflows/release-android.yml`): trigger manually (**Actions → Release Android**) or push a tag `v*`. Configure these **repository secrets**:
+
+| Secret | Description |
+|--------|-------------|
+| `ANDROID_KEYSTORE_BASE64` | Base64 of your Play **upload** keystore file (`.jks` / `.keystore`) |
+| `ANDROID_STORE_PASSWORD` | Keystore password |
+| `ANDROID_KEY_ALIAS` | Key alias |
+| `ANDROID_KEY_PASSWORD` | Key password |
+
+Create an upload keystore and enable [Play App Signing](https://support.google.com/googleplay/android-developer/answer/9849410). Bump `versionCode` / `versionName` in `android/app/build.gradle` before each Play submission.
+
+## iOS
+
+This MVP targets **Google Play** (Android). An App Store build would need a separate macOS/Xcode workflow and an iOS app target.
+
+---
+
+MIT (match your license as needed).

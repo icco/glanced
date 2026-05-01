@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Glanced</string>
+    <string name="widget_description">Your top task — tap to complete</string>
+    <string name="widget_empty">Tap to open Glanced</string>
+</resources>
