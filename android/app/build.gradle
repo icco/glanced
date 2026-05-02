@@ -114,6 +114,14 @@ android {
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
     }
+
+    // Codegen emits Java under build/; register it during DSL evaluation so AGP schedules
+    // compile*JavaWithJavac before compile*Kotlin (Kotlin subclasses the generated spec).
+    sourceSets {
+        main {
+            java.srcDirs += "${project.buildDir}/generated/source/codegen/java"
+        }
+    }
 }
 
 dependencies {
