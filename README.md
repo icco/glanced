@@ -8,7 +8,7 @@ Inspired by [One Task](https://sindresorhus.com/one-task) and [One Thing](https:
 
 - Node.js **25+** (aggressive stack; satisfies [React Native 0.85 engines](https://www.npmjs.com/package/react-native))
 - **JDK 21** (Temurin recommended) and Android SDK (Android Studio) for local Android builds
-- **Gradle 9.5.0** + **Kotlin 2.3.20** — Gradle 9.5 bundles Kotlin 2.3; Meta’s `@react-native/gradle-plugin` still pins Kotlin **2.1.20**, which cannot compile against that stdlib. We **`patch-package`** the plugin to Kotlin **2.3.20** (see `patches/` + `postinstall`). Remove the patch after a future RN release aligns versions.
+- **Gradle 9.5.0** + **Kotlin 2.3.20** — Gradle 9.5 bundles Kotlin 2.3; Meta’s `@react-native/gradle-plugin` still pins Kotlin **2.1.20**, which cannot compile against that stdlib. We **`patch-package`** the plugin to Kotlin **2.3.20** and raise `KotlinCompile` **`apiVersion`** from 1.8 → **1.9** (Kotlin 2.3 rejects 1.8). See `patches/` + `postinstall`. Remove the patch after a future RN release aligns versions.
 - **ESLint 8** (pinned): `@react-native/eslint-config@0.85`’s Flow plugin is not compatible with ESLint 9 yet
 
 ## Run locally
