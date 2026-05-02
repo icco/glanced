@@ -6,8 +6,9 @@ Inspired by [One Task](https://sindresorhus.com/one-task) and [One Thing](https:
 
 ## Requirements
 
-- Node.js **22+**
-- **JDK 17** and Android SDK (Android Studio) for local Android builds
+- Node.js **24.3+** (matches [React Native 0.85 engines](https://www.npmjs.com/package/react-native))
+- **JDK 21** (Temurin recommended) and Android SDK (Android Studio) for local Android builds
+- **Gradle 9.5** (via wrapper in `android/gradle/wrapper`)
 
 ## Run locally
 
