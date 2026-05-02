@@ -6,9 +6,10 @@ Inspired by [One Task](https://sindresorhus.com/one-task) and [One Thing](https:
 
 ## Requirements
 
-- Node.js **24.3+** (matches [React Native 0.85 engines](https://www.npmjs.com/package/react-native))
+- Node.js **25+** (aggressive stack; satisfies [React Native 0.85 engines](https://www.npmjs.com/package/react-native))
 - **JDK 21** (Temurin recommended) and Android SDK (Android Studio) for local Android builds
-- **Gradle 9.5** (via wrapper in `android/gradle/wrapper`)
+- **Gradle 9.5.1** + **Kotlin 2.2.10** (see `android/`; bump if the RN Gradle plugin pins a different Kotlin)
+- **ESLint 8** (pinned): `@react-native/eslint-config@0.85`’s Flow plugin is not compatible with ESLint 9 yet
 
 ## Run locally
 
