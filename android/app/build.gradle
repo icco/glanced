@@ -114,6 +114,14 @@ android {
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
     }
+
+    // Ensure generated TurboModule specs are on javac's source path (finalizeDsl-only
+    // registration was not enough for :app:compileDebugJavaWithJavac on CI).
+    sourceSets {
+        main {
+            java.srcDirs += "${project.buildDir}/generated/source/codegen/java"
+        }
+    }
 }
 
 dependencies {
