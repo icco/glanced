@@ -1,19 +1,11 @@
-import {NativeModules, Platform} from 'react-native';
+import {getNativeGlancedTasks} from '../../specs/NativeGlancedTasks';
 
 export type Task = {
   id: string;
   title: string;
 };
 
-type GlancedTasksNative = {
-  getTasksJson(): Promise<string>;
-  setTasksJson(json: string): Promise<boolean>;
-};
-
-const native =
-  Platform.OS === 'android'
-    ? (NativeModules.GlancedTasks as GlancedTasksNative | undefined)
-    : undefined;
+const native = getNativeGlancedTasks();
 
 /** In-memory fallback so iOS previews do not crash (Android uses native storage). */
 const iosFallback: Task[] = [];
