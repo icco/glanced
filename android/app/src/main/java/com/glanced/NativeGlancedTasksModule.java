@@ -1,6 +1,5 @@
 package com.glanced;
 
-import com.facebook.fbreact.specs.NativeGlancedTasksSpec;
 import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
 import org.json.JSONArray;
