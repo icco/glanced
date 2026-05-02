@@ -1,18 +1,14 @@
 package com.glanced
 
+import com.facebook.fbreact.specs.NativeGlancedTasksSpec
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
-import com.facebook.react.bridge.ReactContextBaseJavaModule
-import com.facebook.react.bridge.ReactMethod
 import org.json.JSONArray
 
-class GlancedTasksModule(reactContext: ReactApplicationContext) :
-    ReactContextBaseJavaModule(reactContext) {
+class NativeGlancedTasksModule(reactContext: ReactApplicationContext) :
+    NativeGlancedTasksSpec(reactContext) {
 
-  override fun getName(): String = "GlancedTasks"
-
-  @ReactMethod
-  fun getTasksJson(promise: Promise) {
+  override fun getTasksJson(promise: Promise) {
     try {
       promise.resolve(TaskStore.readJson(reactApplicationContext))
     } catch (e: Exception) {
@@ -20,8 +16,7 @@ class GlancedTasksModule(reactContext: ReactApplicationContext) :
     }
   }
 
-  @ReactMethod
-  fun setTasksJson(json: String, promise: Promise) {
+  override fun setTasksJson(json: String, promise: Promise) {
     try {
       JSONArray(json)
       TaskStore.writeJson(reactApplicationContext, json)
