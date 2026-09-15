@@ -17,7 +17,7 @@ export async function loadTasks(): Promise<Task[]> {
   const json = await native.getTasksJson();
   const arr = JSON.parse(json) as Task[];
   if (!Array.isArray(arr)) {
-    return [];
+    throw new Error('Could not load tasks: invalid stored data');
   }
   return arr.filter(
     t => t && typeof t.id === 'string' && typeof t.title === 'string',
@@ -30,7 +30,10 @@ export async function saveTasks(tasks: Task[]): Promise<void> {
     iosFallback.push(...tasks);
     return;
   }
-  await native.setTasksJson(JSON.stringify(tasks));
+  const saved = await native.setTasksJson(JSON.stringify(tasks));
+  if (!saved) {
+    throw new Error('Could not save tasks');
+  }
 }
 
 export function newTaskId(): string {

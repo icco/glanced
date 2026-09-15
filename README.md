@@ -1,6 +1,6 @@
 # Glanced
 
-React Native **Android** app for a short task queue with a **home screen widget**: the widget shows your **top task**; **tap the widget** to mark it done and show the next one. Manage tasks in the app (add, reorder, remove).
+React Native **Android** app for a short task queue with a **home screen widget**: the widget shows your **top task**; **tap the widget** to mark it done and show the next one. Manage tasks in the app (add, edit, reorder, remove).
 
 Inspired by [One Task](https://sindresorhus.com/one-task) and [One Thing](https://sindresorhus.com/one-thing).
 
@@ -25,6 +25,8 @@ After installing, long-press the home screen → **Widgets** → add **Glanced**
 ## Data & widget
 
 Tasks are stored in app `SharedPreferences` as JSON so the **widget and app stay in sync** (including completions from the widget). When the queue is empty, tapping the widget opens the app.
+
+Tap **Edit** on a task to change its title, then **Save** or **Cancel**. Editing keeps the task's position in the queue and updates the widget when editing the top task. Task changes appear after storage confirms the save; if a save fails, your input stays available to retry. If loading fails, tap **Retry loading tasks** before making changes.
 
 ## CI / Play release
 
