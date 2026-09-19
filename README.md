@@ -35,9 +35,24 @@ With `JAVA_HOME` and `ANDROID_HOME` set, run from `android/`:
 ```
 
 The APK is `android/app/build/outputs/apk/release/app-release.apk`. It includes
-the JavaScript bundle and works without Metro. Without `ANDROID_KEYSTORE_PATH`
-and the signing environment variables below, it uses the project's debug key
-for local testing. Keep using the same signing key for installable updates.
+the JavaScript bundle and works without Metro. Release builds require
+`ANDROID_KEYSTORE_PATH`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and
+`ANDROID_KEY_PASSWORD`; they fail when credentials are missing. Debug builds
+still use the debug key. Keep the production key for all future updates.
+
+The Private 1Password vault contains **Glanced Android production signing**
+(credentials) and **Glanced Android production keystore** (PKCS12 document).
+Retrieve the document to a temporary local file, set `ANDROID_KEYSTORE_PATH`,
+and use `op run` with these references:
+
+```text
+ANDROID_STORE_PASSWORD=op://Private/Glanced Android production signing/password
+ANDROID_KEY_ALIAS=op://Private/Glanced Android production signing/key alias
+ANDROID_KEY_PASSWORD=op://Private/Glanced Android production signing/key password
+```
+
+The package remains `com.glanced`. The initial test-signed APK must be
+uninstalled before installing a production-signed build, removing local tasks.
 
 ## Data & widget
 
@@ -49,7 +64,7 @@ Tap **Edit** on a task to change its title, then **Save** or **Cancel**. Editing
 
 GitHub Actions (`.github/workflows/ci.yml`) runs lint, tests, and `assembleDebug` on every PR to `main`.
 
-**Signed AAB** (`.github/workflows/release-android.yml`): trigger manually (**Actions → Release Android**) or push a tag `v*`. Configure these **repository secrets**:
+**Signed APK and AAB** (`.github/workflows/release-android.yml`): trigger manually (**Actions → Release Android**) or push a tag `v*`. These **repository secrets** provide signing:
 
 | Secret | Description |
 |--------|-------------|

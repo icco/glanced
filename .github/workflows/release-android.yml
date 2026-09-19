@@ -1,10 +1,13 @@
-name: Release Android (AAB)
+name: Release Android (APK and AAB)
 
 on:
   workflow_dispatch:
   push:
     tags:
       - 'v*'
+
+permissions:
+  contents: read
 
 jobs:
   bundle:
@@ -44,16 +47,23 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Bundle release AAB
+      - name: Build signed APK and AAB
         env:
           ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: cd android && ./gradlew bundleRelease --no-daemon
+        working-directory: android
+        run: ./gradlew assembleRelease bundleRelease --no-daemon
 
-      - name: Upload AAB artifact
+      - name: Upload release artifacts
         uses: actions/upload-artifact@v7
         with:
           name: glanced-release-${{ github.sha }}
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
+
+      - name: Remove signing material
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/upload.keystore"
