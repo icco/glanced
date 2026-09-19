@@ -13,6 +13,10 @@ Inspired by [One Task](https://sindresorhus.com/one-task) and [One Thing](https:
 
 ## Run locally
 
+The Gradle plugin patch also upgrades Foojay's toolchain resolver to **1.0.0**.
+The upstream **0.5.0** resolver references `JvmVendorSpec.IBM_SEMERU`, removed
+in Gradle 9, and fails before Android configuration on a fresh installation.
+
 ```bash
 npm install
 npm start
@@ -21,6 +25,19 @@ npm run android
 ```
 
 After installing, long-press the home screen → **Widgets** → add **Glanced**.
+
+### Standalone APK for sideloading
+
+With `JAVA_HOME` and `ANDROID_HOME` set, run from `android/`:
+
+```bash
+./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+```
+
+The APK is `android/app/build/outputs/apk/release/app-release.apk`. It includes
+the JavaScript bundle and works without Metro. Without `ANDROID_KEYSTORE_PATH`
+and the signing environment variables below, it uses the project's debug key
+for local testing. Keep using the same signing key for installable updates.
 
 ## Data & widget
 
