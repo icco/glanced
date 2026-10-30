@@ -64,7 +64,7 @@ Tap **Edit** on a task to change its title, then **Save** or **Cancel**. Editing
 
 GitHub Actions (`.github/workflows/ci.yml`) runs lint, tests, and `assembleDebug` on every PR to `main`.
 
-**Signed APK and AAB** (`.github/workflows/release-android.yml`): trigger manually (**Actions → Release Android**) or push a tag `v*`. These **repository secrets** provide signing:
+**Signed APK and AAB** (`.github/workflows/release.yml`): runs daily and on demand, and uses semantic-release to publish a GitHub release whenever `main` has new commits. These **repository secrets** provide signing:
 
 | Secret | Description |
 |--------|-------------|
@@ -73,7 +73,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs lint, tests, and `assembleDebug
 | `ANDROID_KEY_ALIAS` | Key alias |
 | `ANDROID_KEY_PASSWORD` | Key password |
 
-Create an upload keystore and enable [Play App Signing](https://support.google.com/googleplay/android-developer/answer/9849410). Bump `versionCode` / `versionName` in `android/app/build.gradle` before each Play submission.
+Create an upload keystore and enable [Play App Signing](https://support.google.com/googleplay/android-developer/answer/9849410).
 
 ## iOS
 
