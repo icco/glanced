@@ -1,3 +1,15 @@
+## [1.1.0](https://github.com/icco/glanced/compare/v1.0.2...v1.1.0) (2026-11-12)
+
+### Features
+
+* link to account sign-up from settings ([#36](https://github.com/icco/glanced/issues/36)) ([6347231](https://github.com/icco/glanced/commit/6347231a2ca0e2c57b20e86f7cba83160ef5422a))
+
+### Bug Fixes
+
+* **ci:** cut major releases for breaking-change commits ([#38](https://github.com/icco/glanced/issues/38)) ([b171070](https://github.com/icco/glanced/commit/b171070b1fea4711bd05467d5abeaf28e609ec9e)), closes [#34](https://github.com/icco/glanced/issues/34)
+* **deps:** refresh lockfile to drop vulnerable image-size ([#35](https://github.com/icco/glanced/issues/35)) ([2b2b59e](https://github.com/icco/glanced/commit/2b2b59e1abd2da66cfce7080fba1dd9a1609b72a)), closes [#44](https://github.com/icco/glanced/issues/44) [#45](https://github.com/icco/glanced/issues/45)
+* keep typed text when saving a line fails ([#37](https://github.com/icco/glanced/issues/37)) ([82ad817](https://github.com/icco/glanced/commit/82ad817fb9e325b56a9f9f0d60345870ab773d9c))
+
 ## [1.0.2](https://github.com/icco/glanced/compare/v1.0.1...v1.0.2) (2026-11-12)
 
 ## [1.0.1](https://github.com/icco/glanced/compare/v1.0.0...v1.0.1) (2026-11-01)
