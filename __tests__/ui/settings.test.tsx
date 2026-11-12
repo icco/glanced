@@ -53,3 +53,18 @@ test('signOutUsesStoredServer', async () => {
   );
   Keychain.getGenericPassword.mockResolvedValue(false);
 });
+
+test('createAccountOpensSignupOnTypedServer', async () => {
+  const { Linking } = require('react-native');
+  (Linking.openURL as jest.Mock).mockResolvedValueOnce(true);
+  const r = await render(<Root db={memoryDb()} />);
+  await press(r, 'tab-settings');
+  await act(async () => {
+    byTestId(r, 'settings-url').props.onChangeText('https://glanced.example/ ');
+  });
+  await press(r, 'settings-signup');
+  expect(Linking.openURL).toHaveBeenCalledWith(
+    'https://glanced.example/signup',
+  );
+  expect(byTestId(r, 'settings-signup').props.accessibilityRole).toBe('link');
+});
