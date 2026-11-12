@@ -25,14 +25,6 @@
       </activity>
 
       <receiver
-          android:name=".TaskCompleteReceiver"
-          android:exported="false">
-        <intent-filter>
-          <action android:name="com.glanced.ACTION_COMPLETE_TOP" />
-        </intent-filter>
-      </receiver>
-
-      <receiver
           android:name=".TaskWidgetProvider"
           android:exported="true"
           android:label="@string/app_name"

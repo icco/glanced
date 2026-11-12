@@ -10,9 +10,8 @@ class TaskWidgetProvider : AppWidgetProvider() {
       appWidgetManager: AppWidgetManager,
       appWidgetIds: IntArray,
   ) {
-    val top = TaskStore.topTitle(context)
     for (id in appWidgetIds) {
-      WidgetUpdater.updateWidget(context, appWidgetManager, id, top)
+      WidgetUpdater.updateWidget(context, appWidgetManager, id)
     }
   }
 }

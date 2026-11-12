@@ -1,5 +1,6 @@
 module.exports = {
   root: true,
+  ignorePatterns: ['android/**/build/**', '.superpowers/**'],
   extends: '@react-native',
   overrides: [
     {
