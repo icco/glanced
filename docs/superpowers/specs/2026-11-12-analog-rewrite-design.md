@@ -53,10 +53,11 @@ The user picked 1. Earlier choices: the user picked a self-hosted Go API with pa
   - `lines(id TEXT PK, card_id TEXT, position INT 0..9, text TEXT, signal TEXT CHECK in empty|half|done|delegated|migrated, migrated_to TEXT NULL, updated_at INT, deleted INT)`.
   - `outbox(seq INTEGER PK AUTOINCREMENT, entity TEXT, entity_id TEXT, payload TEXT)`, holding a full row snapshot.
   - `meta(key TEXT PK, value TEXT)`, holding the pull cursor, device ID, and auth state.
-- **IDs and clocks:** UUIDv7 IDs generated on the client. `updated_at` is the client's wall-clock time in ms. The server keeps the newer `updated_at` and breaks ties by device ID. Deletes are tombstones.
+- **IDs and clocks:** card IDs are deterministic (`next`, `someday`, `today:YYYY-MM-DD`), so two devices that each create the same card offline, or a device signing in with local-only data, converge on one card. Line IDs are UUIDv7, generated on the client.
+- **Position collisions:** if a merge leaves two live lines on the same card at the same position, the one with the older `updated_at` keeps its slot, and the other moves to the first free slot. If the card has no free slot, it shows as an overflow line under the 10 lines until it's moved or deleted. It's never dropped. `updated_at` is the client's wall-clock time in ms. The server keeps the newer `updated_at` and breaks ties by device ID. Deletes are tombstones.
 - **Native module:** a new TurboModule, `NativeGlanced`, that only exposes `refreshWidgets()` and `dbPath()`. All reads and writes go through op-sqlite. After every write, JS calls `refreshWidgets()`.
-- **Widget:** a Kotlin `AppWidgetProvider` with three tab buttons across the top. A `RemoteViewsService`/`ListView` shows the selected card's lines. Each widget instance stores its selected tab in SharedPreferences. Tapping a line's dot sends a broadcast that cycles its signal (empty, half, done, empty) and writes the line plus an outbox row in one transaction, then refreshes the widget. Tapping the text, or the + button, opens the app on that card and line through a deep link. Delegated and migrated lines are shown, but tapping them does nothing in the widget.
-- **Day rollover:** schedule an exact alarm (`AlarmManager.setExactAndAllowWhileIdle`) for the next local midnight, and also listen for `ACTION_DATE_CHANGED`, `ACTION_TIME_CHANGED`, and `ACTION_TIMEZONE_CHANGED`. Each of these refreshes the widgets. The Today card for a date is created lazily the first time either side reads that date.
+- **Widget:** keep the provider class name `TaskWidgetProvider`, so widgets already on the home screen survive the upgrade. It's a Kotlin `AppWidgetProvider` with three tab buttons across the top. A `RemoteViewsService`/`ListView` shows the selected card's lines. Each widget instance stores its selected tab in SharedPreferences. Tapping a line's dot sends a broadcast that cycles its signal (empty, half, done, empty) and writes the line plus an outbox row in one transaction, then refreshes the widget. Tapping the text, or the + button, opens the app on that card and line through a deep link. Delegated and migrated lines are shown, but tapping them does nothing in the widget.
+- **Day rollover:** schedule an inexact alarm (`AlarmManager.setAndAllowWhileIdle`) for the next local midnight, because exact alarms need a special permission on Android 14 and later and a few minutes of lag is fine. Also listen for `ACTION_DATE_CHANGED`, `ACTION_TIME_CHANGED`, and `ACTION_TIMEZONE_CHANGED`. Each of these refreshes the widgets. The Today card for a date is created lazily the first time either side reads that date.
 - **App UI:** three tabs (Today, Next, Someday) plus Archive. Each card screen is styled as a 3x5 card with 10 numbered lines that you edit in place. Tap a signal to cycle it, and long-press for delegated or move. The card signal dots sit in the top right. Settings has sign in and out, the server URL, and the time of the last sync.
 - **Sync (JS):** it runs when the app comes to the foreground, 2 seconds after the last local write, and periodically in the background through [react-native-background-fetch](https://github.com/transistorsoft/react-native-background-fetch) (headless JS, about every 15 minutes), so widget check-offs sync without the app being open. Each run pushes outbox rows in batches, deletes the acknowledged rows, then pulls with the cursor and applies the rows that are newer than local. Pulled rows are written without creating outbox entries. Afterwards it refreshes the widgets.
 - **Auth on device:** a session token kept in the Android Keystore through [react-native-keychain](https://github.com/oblador/react-native-keychain). If no one is signed in, the app works as local-only, and signing in later pushes everything that was written before.
@@ -71,11 +72,22 @@ The user picked 1. Earlier choices: the user picked a self-hosted Go API with pa
   - `GET /v1/sync/pull?cursor=N` returns `{cards[], lines[], cursor}`.
 - **Auth:** passwords hashed with argon2id ([golang.org/x/crypto/argon2](https://pkg.go.dev/golang.org/x/crypto/argon2)). Opaque random session tokens are stored hashed with an expiry, and sent as `Authorization: Bearer`. There's no public sign-up: users are created with a `glanced-api user create` CLI subcommand.
 - **Postgres:** `users`, `sessions`, `cards`, and `lines`, all scoped by `user_id`. Each `cards`/`lines` row has a `server_seq BIGINT` taken from one sequence and updated on every accepted write. Pull returns rows where `server_seq > cursor`. Migrations use the same tool as `etu-backend` (Atlas).
+- **Repo:** create `icco/glanced-api` as a public repo from `icco/go-template`. Publish the image as `ghcr.io/icco/glanced-api:main`.
+- **Deploy:** run it next to `etu-backend` in `icco.me/mist/docker-compose.yml`, behind Caddy at `glanced-api.natwelch.com`, with its own Postgres database on the same server `ETU_DATABASE_URL` points at and a `GLANCED_DATABASE_URL` variable. This is an infra PR in `icco/icco.me`, which the user reviews and merges.
 
 ## Testing
 
 - **App:** Jest unit tests for the sync merge logic, carry-over, line moves, and the 10-line cap, against an in-memory SQLite. Kotlin unit tests for the widget's signal cycling and outbox write.
 - **API:** Go tests against a real Postgres (testcontainers or a CI service container) covering auth, push conflicts, tombstones, and pull cursors.
+
+## Calls made without asking
+
+- Deterministic card IDs, plus the overflow rule for position collisions.
+- Inexact midnight alarm instead of exact.
+- Keep the widget provider class name.
+- Sync is JS-only, with background fetch, rather than duplicating sync logic in Kotlin.
+- HTTP+JSON rather than gRPC, and users created by CLI with no public sign-up.
+- Hostname `glanced-api.natwelch.com`.
 
 ## Builder's calls
 
