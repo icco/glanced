@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -162,6 +163,17 @@ export function SettingsScreen() {
           >
             <Text style={styles.buttonText}>Sign in</Text>
           </Pressable>
+          <Pressable
+            testID="settings-signup"
+            style={styles.secondaryButton}
+            onPress={() => {
+              Linking.openURL(`${url.trim().replace(/\/+$/, '')}/signup`).catch(
+                e => setError(e instanceof Error ? e.message : String(e)),
+              );
+            }}
+          >
+            <Text style={styles.secondaryText}>No account? Create one</Text>
+          </Pressable>
         </>
       )}
       {error ? (
@@ -189,6 +201,12 @@ const styles = StyleSheet.create({
     padding: 12,
     alignItems: 'center',
     marginTop: 8,
+  },
+  secondaryButton: { padding: 12, alignItems: 'center' },
+  secondaryText: {
+    color: colors.ink,
+    fontSize: 15,
+    textDecorationLine: 'underline',
   },
   buttonText: { color: colors.today, fontSize: 16, fontWeight: '600' },
   error: { color: '#B3261E', marginTop: 12 },
