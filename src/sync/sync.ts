@@ -1,4 +1,5 @@
 import type { Card, Line } from '../cards/model';
+import { emitDataChanged } from '../cards/events';
 import { refreshWidgets } from '../db/native';
 import type { Db } from '../db/types';
 import { UnauthorizedError } from './api';
@@ -85,6 +86,7 @@ export function runSync(
         const pulled = await pull(db, api, token);
         await setMeta(db, 'last_sync_at', String(Date.now()));
         refreshWidgets();
+        emitDataChanged();
         return { pushed, pulled };
       } catch (e) {
         if (e instanceof UnauthorizedError) {

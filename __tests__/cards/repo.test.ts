@@ -202,3 +202,19 @@ test('listTodayCardsNewestFirst', async () => {
     '2026-11-08',
   ]);
 });
+
+test('localWriteRefreshesWidgetsAndNotifies', async () => {
+  const NativeGlanced = jest.requireMock<any>(
+    '../../specs/NativeGlanced',
+  ).default;
+  const { subscribeDataChanged } = jest.requireActual<
+    typeof import('../../src/cards/events')
+  >('../../src/cards/events');
+  NativeGlanced.refreshWidgets.mockClear();
+  const seen: number[] = [];
+  const off = subscribeDataChanged(() => seen.push(1));
+  await addLine(memoryDb(), 'next', 'x');
+  off();
+  expect(NativeGlanced.refreshWidgets).toHaveBeenCalledTimes(1);
+  expect(seen).toEqual([1]);
+});

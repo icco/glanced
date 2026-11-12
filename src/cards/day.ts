@@ -1,7 +1,8 @@
 import type { Db } from '../db/types';
 import { cardId } from './model';
 import type { Card, Line } from './model';
-import { insertLine, setWriteListenerNotify, touch } from './repo';
+import { notifyLocalWrite } from './events';
+import { insertLine, touch } from './repo';
 import { getLine, toCard, toLine } from './rows';
 
 export function localDate(now: Date): string {
@@ -53,6 +54,6 @@ export async function carryOver(
     }
     return out;
   });
-  setWriteListenerNotify();
+  notifyLocalWrite();
   return copies;
 }

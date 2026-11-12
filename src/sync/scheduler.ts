@@ -1,7 +1,7 @@
 import { AppState } from 'react-native';
 import BackgroundFetch from 'react-native-background-fetch';
 import type { HeadlessEvent } from 'react-native-background-fetch';
-import { setWriteListener } from '../cards/repo';
+import { setWriteListener } from '../cards/events';
 import { openDb } from '../db/native';
 import type { Db } from '../db/types';
 import { DEFAULT_API_BASE_URL, createApi } from './api';

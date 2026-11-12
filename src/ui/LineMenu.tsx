@@ -1,0 +1,87 @@
+import React from 'react';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import type { Kind, Line } from '../cards/model';
+import { colors } from './theme';
+
+export type MenuAction =
+  | { type: 'delegated' }
+  | { type: 'delete' }
+  | { type: 'move'; kind: Kind };
+
+const kindLabels: Record<Kind, string> = {
+  today: 'Today',
+  next: 'Next',
+  someday: 'Someday',
+};
+
+export function LineMenu({
+  line,
+  currentKind,
+  onAction,
+  onClose,
+}: {
+  line: Line | null;
+  currentKind: Kind;
+  onAction: (line: Line, action: MenuAction) => void;
+  onClose: () => void;
+}) {
+  if (!line) {
+    return null;
+  }
+  const item = (testID: string, label: string, action: MenuAction) => (
+    <Pressable
+      key={testID}
+      testID={testID}
+      style={styles.item}
+      onPress={() => {
+        onClose();
+        onAction(line, action);
+      }}
+    >
+      <Text style={styles.label}>{label}</Text>
+    </Pressable>
+  );
+  const targets = (['today', 'next', 'someday'] as Kind[]).filter(
+    k => k !== currentKind,
+  );
+  return (
+    <Modal transparent animationType="fade" visible onRequestClose={onClose}>
+      <Pressable style={styles.backdrop} onPress={onClose}>
+        <View style={styles.sheet} testID="line-menu">
+          <Text style={styles.title} numberOfLines={1}>
+            {line.text}
+          </Text>
+          {item('menu-delegated', 'Mark delegated', { type: 'delegated' })}
+          {targets.map(k =>
+            item(`menu-move-${k}`, `Move to ${kindLabels[k]}`, {
+              type: 'move',
+              kind: k,
+            }),
+          )}
+          {item('menu-delete', 'Delete', { type: 'delete' })}
+          <Pressable testID="menu-cancel" style={styles.item} onPress={onClose}>
+            <Text style={[styles.label, styles.cancel]}>Cancel</Text>
+          </Pressable>
+        </View>
+      </Pressable>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    justifyContent: 'flex-end',
+  },
+  sheet: {
+    backgroundColor: colors.today,
+    padding: 16,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
+  title: { fontSize: 14, color: colors.muted, marginBottom: 8 },
+  item: { paddingVertical: 12 },
+  label: { fontSize: 16, color: colors.ink },
+  cancel: { color: colors.muted },
+});

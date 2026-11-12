@@ -1,0 +1,124 @@
+import React from 'react';
+import { act } from 'react-test-renderer';
+import { memoryDb } from '../helpers/memoryDb';
+import { Root } from '../../App';
+import { addLine, listLines, setSignal } from '../../src/cards/repo';
+import { localDate } from '../../src/cards/day';
+import {
+  allText,
+  byTestId,
+  cleanup,
+  flush,
+  hasTestId,
+  press,
+  render,
+  textOf,
+} from './helpers';
+
+afterEach(cleanup);
+
+function yesterday(): string {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return localDate(d);
+}
+
+test('appRendersTabs', async () => {
+  const r = await render(<Root db={memoryDb()} />);
+  for (const t of ['tab-today', 'tab-next', 'tab-someday', 'tab-archive']) {
+    expect(hasTestId(r, t)).toBe(true);
+  }
+  expect(allText(r)).toContain('Today');
+});
+
+test('tapDotCyclesSignal', async () => {
+  const db = memoryDb();
+  const line = await addLine(
+    db,
+    `today:${localDate(new Date())}`,
+    'Write the notes',
+  );
+  const r = await render(<Root db={db} />);
+  await press(r, `dot-${line.id}`);
+  expect((await listLines(db, line.card_id))[0].signal).toBe('half');
+  expect(textOf(byTestId(r, `dot-${line.id}`))).toBe('◐');
+});
+
+test('carryOverSheetShownWhenYesterdayUnfinished', async () => {
+  const db = memoryDb();
+  const a = await addLine(db, `today:${yesterday()}`, 'Call Charles');
+  const done = await addLine(db, `today:${yesterday()}`, 'Done already');
+  await setSignal(db, done.id, 'done');
+  const r = await render(<Root db={db} />);
+  expect(hasTestId(r, 'carryover-sheet')).toBe(true);
+  expect(allText(r)).toContain('Call Charles');
+  expect(allText(r)).not.toContain('Done already');
+  await press(r, 'carryover-confirm');
+  const today = await listLines(db, `today:${localDate(new Date())}`);
+  expect(today.map(l => l.text)).toEqual(['Call Charles']);
+  expect(
+    (await listLines(db, a.card_id)).find(l => l.id === a.id)?.signal,
+  ).toBe('migrated');
+  expect(hasTestId(r, 'carryover-sheet')).toBe(false);
+});
+
+test('carryOverNotNowPersistsForDate', async () => {
+  const db = memoryDb();
+  await addLine(db, `today:${yesterday()}`, 'Call Charles');
+  const r = await render(<Root db={db} />);
+  await press(r, 'carryover-dismiss');
+  expect(hasTestId(r, 'carryover-sheet')).toBe(false);
+  const again = await render(<Root db={db} />);
+  expect(hasTestId(again, 'carryover-sheet')).toBe(false);
+});
+
+test('moveToFullCardShowsMessage', async () => {
+  const db = memoryDb();
+  for (let i = 0; i < 10; i++) {
+    await addLine(db, 'someday', `idea ${i}`);
+  }
+  const line = await addLine(db, `today:${localDate(new Date())}`, 'Stay here');
+  const r = await render(<Root db={db} />);
+  await act(async () => {
+    byTestId(r, `text-${line.id}`).props.onLongPress();
+  });
+  await flush();
+  await press(r, 'menu-move-someday');
+  expect(allText(r)).toContain('That card is full');
+  expect((await listLines(db, line.card_id)).map(l => l.id)).toEqual([line.id]);
+});
+
+test('archiveListsPastCardsNewestFirst', async () => {
+  const db = memoryDb();
+  await addLine(db, 'today:2026-01-02', 'b');
+  await addLine(db, 'today:2026-01-05', 'a');
+  const r = await render(<Root db={db} />);
+  await press(r, 'tab-archive');
+  const rows = r.root.findAll(
+    n =>
+      typeof n.props.testID === 'string' &&
+      n.props.testID.startsWith('archive-') &&
+      typeof n.type === 'string',
+  );
+  expect(rows.map(n => n.props.testID)).toEqual([
+    'archive-today:2026-01-05',
+    'archive-today:2026-01-02',
+  ]);
+});
+
+test('todayTabFollowsDateChange', async () => {
+  jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick'] });
+  try {
+    jest.setSystemTime(new Date(2026, 10, 12, 23, 59, 0));
+    const r = await render(<Root db={memoryDb()} />);
+    expect(allText(r)).toContain('Thu, Nov 12');
+    await act(async () => {
+      jest.setSystemTime(new Date(2026, 10, 13, 0, 0, 5));
+      jest.advanceTimersByTime(70_000);
+    });
+    await flush();
+    expect(allText(r)).toContain('Fri, Nov 13');
+  } finally {
+    jest.useRealTimers();
+  }
+});

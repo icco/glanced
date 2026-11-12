@@ -1,4 +1,5 @@
 import type { Db } from '../db/types';
+import { notifyLocalWrite } from './events';
 import {
   CardFullError,
   LINES_PER_CARD,
@@ -18,15 +19,11 @@ import {
 } from './rows';
 import { uuidv7 } from './uuid';
 
-let onWrite: () => void = () => {};
-
-export function setWriteListener(fn: () => void): void {
-  onWrite = fn;
-}
+export { setWriteListener } from './events';
 
 async function write<T>(db: Db, fn: (tx: Db) => Promise<T>): Promise<T> {
   const out = await db.transaction(fn);
-  onWrite();
+  notifyLocalWrite();
   return out;
 }
 
@@ -155,7 +152,7 @@ export async function cycleSignal(db: Db, lineId: string): Promise<Line> {
     return signal === line.signal ? null : touch(tx, line, { signal });
   });
   if (out) {
-    onWrite();
+    notifyLocalWrite();
     return out;
   }
   return getLine(db, lineId);
@@ -210,8 +207,4 @@ export async function listTodayCards(
     [beforeDate],
   );
   return rows.map(toCard);
-}
-
-export function setWriteListenerNotify(): void {
-  onWrite();
 }

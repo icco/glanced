@@ -1,0 +1,99 @@
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { Line } from '../cards/model';
+import { SignalDot } from './SignalDot';
+import { colors } from './theme';
+
+interface Props {
+  number: number;
+  line?: Line;
+  highlighted?: boolean;
+  onCycle?: (line: Line) => void;
+  onMenu?: (line: Line) => void;
+  onSave: (text: string, line?: Line) => void;
+}
+
+export function LineRow({
+  number,
+  line,
+  highlighted,
+  onCycle,
+  onMenu,
+  onSave,
+}: Props) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+
+  const start = () => {
+    setDraft(line?.text ?? '');
+    setEditing(true);
+  };
+  const finish = () => {
+    setEditing(false);
+    if (draft !== (line?.text ?? '')) {
+      onSave(draft.trim(), line);
+    }
+  };
+  const muted = line?.signal === 'done' || line?.signal === 'migrated';
+
+  return (
+    <View style={[styles.row, highlighted && styles.highlight]}>
+      {line ? (
+        <SignalDot
+          signal={line.signal}
+          testID={`dot-${line.id}`}
+          onPress={() => onCycle?.(line)}
+        />
+      ) : (
+        <Text style={styles.number}>{number}</Text>
+      )}
+      {editing ? (
+        <TextInput
+          autoFocus
+          testID={line ? `input-${line.id}` : `input-new-${number}`}
+          style={styles.input}
+          value={draft}
+          onChangeText={setDraft}
+          onBlur={finish}
+          onSubmitEditing={finish}
+          returnKeyType="done"
+        />
+      ) : (
+        <Pressable
+          style={styles.textBox}
+          testID={line ? `text-${line.id}` : `slot-${number}`}
+          onPress={start}
+          onLongPress={line ? () => onMenu?.(line) : undefined}
+        >
+          <Text
+            style={[
+              styles.text,
+              muted && styles.muted,
+              line?.signal === 'migrated' && styles.struck,
+            ]}
+            numberOfLines={1}
+          >
+            {line?.text ?? ''}
+          </Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 40,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#C8C2B4',
+  },
+  highlight: { backgroundColor: 'rgba(0,0,0,0.06)' },
+  number: { width: 32, textAlign: 'center', color: colors.muted, fontSize: 12 },
+  textBox: { flex: 1, minHeight: 40, justifyContent: 'center' },
+  text: { fontSize: 16, color: colors.ink },
+  muted: { color: colors.muted },
+  struck: { textDecorationLine: 'line-through' },
+  input: { flex: 1, fontSize: 16, color: colors.ink, paddingVertical: 6 },
+});
