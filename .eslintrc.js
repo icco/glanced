@@ -4,7 +4,7 @@ module.exports = {
   extends: '@react-native',
   overrides: [
     {
-      files: ['jest.setup.js'],
+      files: ['jest.setup.js', 'jest.globalSetup.js'],
       env: {jest: true, node: true},
     },
   ],

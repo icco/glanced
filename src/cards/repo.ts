@@ -84,7 +84,7 @@ export async function freeSlot(tx: Db, id: string): Promise<number> {
   throw new CardFullError(id);
 }
 
-async function touch(
+export async function touch(
   tx: Db,
   line: Line,
   changes: Partial<Line>,
@@ -105,22 +105,29 @@ export function addLine(
   text: string,
   position?: number,
 ): Promise<Line> {
-  return write(db, async tx => {
-    await ensureCard(tx, id);
-    const line: Line = {
-      id: uuidv7(),
-      card_id: id,
-      position: position ?? (await freeSlot(tx, id)),
-      text,
-      signal: 'empty',
-      migrated_to: null,
-      updated_at: Date.now(),
-      device_id: await deviceId(tx),
-      deleted: false,
-    };
-    await storeLine(tx, line, true);
-    return line;
-  });
+  return write(db, tx => insertLine(tx, id, text, position));
+}
+
+export async function insertLine(
+  tx: Db,
+  id: string,
+  text: string,
+  position?: number,
+): Promise<Line> {
+  await ensureCard(tx, id);
+  const line: Line = {
+    id: uuidv7(),
+    card_id: id,
+    position: position ?? (await freeSlot(tx, id)),
+    text,
+    signal: 'empty',
+    migrated_to: null,
+    updated_at: Date.now(),
+    device_id: await deviceId(tx),
+    deleted: false,
+  };
+  await storeLine(tx, line, true);
+  return line;
 }
 
 export function updateText(
@@ -203,4 +210,8 @@ export async function listTodayCards(
     [beforeDate],
   );
   return rows.map(toCard);
+}
+
+export function setWriteListenerNotify(): void {
+  onWrite();
 }
