@@ -12,6 +12,7 @@ import { getMeta, setMeta } from '../db/meta';
 import { createApi } from '../sync/api';
 import { clearToken, getToken, setToken } from '../sync/auth';
 import { apiBaseUrl, syncNow } from '../sync/scheduler';
+import { setSyncIdentity } from '../sync/sync';
 import { colors } from '../ui/theme';
 
 function ago(ms: number): string {
@@ -55,19 +56,27 @@ export function SettingsScreen() {
   const act = async (fn: () => Promise<void>) => {
     setBusy(true);
     setError(null);
+    let failure: string | null = null;
     try {
       await fn();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-      await load().catch(() => undefined);
+      failure = e instanceof Error ? e.message : String(e);
     }
+    try {
+      await load();
+    } catch (e) {
+      failure = failure ?? (e instanceof Error ? e.message : String(e));
+    }
+    if (failure) {
+      setError(failure);
+    }
+    setBusy(false);
   };
 
   const signIn = () =>
     act(async () => {
       await setMeta(db, 'api_base_url', url.trim());
+      await setSyncIdentity(db, url, email);
       const token = await createApi(url.trim()).login(email.trim(), password);
       await setToken(token);
       setPassword('');
@@ -155,7 +164,9 @@ export function SettingsScreen() {
           </Pressable>
         </>
       )}
-      {error ? <Text style={styles.error}>Last error: {error}</Text> : null}
+      {error ? (
+        <Text style={styles.error}>{`Last error: ${error}`}</Text>
+      ) : null}
     </ScrollView>
   );
 }

@@ -210,3 +210,59 @@ test('loginReturnsToken', async () => {
     'https://glanced.example/v1/auth/login',
   );
 });
+
+test('repairsCollisionsOnlyAfterLastPage', async () => {
+  const db = memoryDb();
+  const l = (
+    id: string,
+    text: string,
+    position: number,
+    updated_at: number,
+  ) => ({
+    id,
+    card_id: 'next',
+    position,
+    text,
+    signal: 'empty',
+    migrated_to: null,
+    updated_at,
+    device_id: 'device-bob',
+    deleted: false,
+  });
+  const { api } = fakeServer({
+    pages: [
+      {
+        cards: [],
+        lines: [l('a', 'a', 0, 5), l('b', 'b stale', 0, 6)],
+        cursor: 2,
+        more: true,
+      },
+      { cards: [], lines: [l('b', 'b fresh', 1, 9)], cursor: 3, more: false },
+    ],
+  });
+  await runSync(db, api, 'tok');
+  const lines = await listLines(db, 'next');
+  expect(lines.map(x => [x.text, x.position])).toEqual([
+    ['a', 0],
+    ['b fresh', 1],
+  ]);
+  const { rows } = await db.execute('SELECT COUNT(*) AS n FROM outbox');
+  expect(rows[0].n).toBe(0);
+});
+
+test('changingSyncIdentityResetsCursor', async () => {
+  const { setSyncIdentity } = jest.requireActual<
+    typeof import('../../src/sync/sync')
+  >('../../src/sync/sync');
+  const db = memoryDb();
+  await setSyncIdentity(db, 'https://glanced.example', 'Ada@example.com');
+  await db.execute(
+    "INSERT OR REPLACE INTO meta (key, value) VALUES ('pull_cursor', '1000')",
+  );
+  await setSyncIdentity(db, 'https://glanced.example', 'ada@example.com');
+  let r = await db.execute("SELECT value FROM meta WHERE key = 'pull_cursor'");
+  expect(r.rows[0].value).toBe('1000');
+  await setSyncIdentity(db, 'https://glanced.example', 'bob@example.com');
+  r = await db.execute("SELECT value FROM meta WHERE key = 'pull_cursor'");
+  expect(r.rows).toEqual([]);
+});

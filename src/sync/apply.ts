@@ -27,6 +27,7 @@ export async function applyRemote(
   db: Db,
   cards: Card[],
   lines: Line[],
+  repair = true,
 ): Promise<{ changedCardIds: string[] }> {
   return db.transaction(async tx => {
     const changed = new Set<string>();
@@ -63,8 +64,10 @@ export async function applyRemote(
         }
       }
     }
-    for (const id of changed) {
-      await resolveCollisions(tx, id);
+    if (repair) {
+      for (const id of changed) {
+        await resolveCollisions(tx, id);
+      }
     }
     return { changedCardIds: [...changed] };
   });

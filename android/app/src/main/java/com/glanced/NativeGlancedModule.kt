@@ -39,6 +39,7 @@ class NativeGlancedModule(context: ReactApplicationContext) : NativeGlancedSpec(
   }
 
   override fun invalidate() {
+    executor.execute { GlancedDb.endAbandonedTransactions(db()) }
     executor.shutdown()
     super.invalidate()
   }

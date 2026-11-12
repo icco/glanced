@@ -142,9 +142,9 @@ test('submitThenBlurSavesNewLineOnce', async () => {
 
 test('midnightDoesNotReapplyLaunchLink', async () => {
   const { Linking } = require('react-native');
-  const spy = jest
-    .spyOn(Linking, 'getInitialURL')
-    .mockResolvedValue('glanced://card/next');
+  (Linking.getInitialURL as jest.Mock).mockResolvedValueOnce(
+    'glanced://card/next',
+  );
   jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick'] });
   try {
     jest.setSystemTime(new Date(2026, 10, 12, 23, 59, 0));
@@ -159,6 +159,56 @@ test('midnightDoesNotReapplyLaunchLink', async () => {
     expect(hasTestId(r, 'card-someday')).toBe(true);
   } finally {
     jest.useRealTimers();
+  }
+});
+
+test('emptySlotHasAccessibleName', async () => {
+  const r = await render(<Root db={memoryDb()} />);
+  const slot = byTestId(r, 'slot-3');
+  expect(slot.props.accessibilityRole).toBe('button');
+  expect(slot.props.accessibilityLabel).toBe('Add task on line 3');
+});
+
+test('archiveCountsInOneQuery', async () => {
+  const db = memoryDb();
+  const a = await addLine(db, 'today:2026-01-02', 'x');
+  await addLine(db, 'today:2026-01-02', 'y');
+  await setSignal(db, a.id, 'done');
+  let selects = 0;
+  const counting = {
+    execute: (sql: string, params?: any[]) => {
+      if (sql.startsWith('SELECT')) {
+        selects++;
+      }
+      return db.execute(sql, params);
+    },
+    transaction: db.transaction,
+  };
+  const r = await render(<Root db={counting} />);
+  await press(r, 'tab-archive');
+  selects = 0;
+  await act(async () => {
+    const { emitDataChanged } = jest.requireActual<
+      typeof import('../../src/cards/events')
+    >('../../src/cards/events');
+    emitDataChanged();
+  });
+  await flush();
+  expect(allText(r)).toContain('1/2 done');
+  expect(selects).toBeLessThanOrEqual(2);
+});
+
+test('activeTabVisibleInDarkMode', async () => {
+  const RN = require('react-native');
+  const spy = jest.spyOn(RN, 'useColorScheme').mockReturnValue('dark');
+  try {
+    const r = await render(<Root db={memoryDb()} />);
+    const label = byTestId(r, 'tab-today').findAll(
+      n => typeof n.type === 'string' && typeof n.props.children === 'string',
+    )[0];
+    const style = RN.StyleSheet.flatten(label.props.style);
+    expect(style.color).toBe('#FAF8F3');
+  } finally {
     spy.mockRestore();
   }
 });

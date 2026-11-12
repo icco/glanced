@@ -22,6 +22,12 @@ object GlancedDb {
     helper = null
   }
 
+  fun endAbandonedTransactions(db: SQLiteDatabase) {
+    while (db.inTransaction()) {
+      db.endTransaction()
+    }
+  }
+
   fun deviceId(db: SQLiteDatabase): String =
       db.rawQuery("SELECT value FROM meta WHERE key = 'device_id'", null).use {
         check(it.moveToFirst()) { "device_id missing" }

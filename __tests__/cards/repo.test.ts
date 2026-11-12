@@ -218,3 +218,16 @@ test('localWriteRefreshesWidgetsAndNotifies', async () => {
   expect(NativeGlanced.refreshWidgets).toHaveBeenCalledTimes(1);
   expect(seen).toEqual([1]);
 });
+
+test('addLineAtTakenPositionFallsBackToFreeSlot', async () => {
+  const db = memoryDb();
+  await addLine(db, 'next', 'first', 0);
+  const second = await addLine(db, 'next', 'second', 0);
+  expect(second.position).toBe(1);
+  for (let i = 2; i < 10; i++) {
+    await addLine(db, 'next', `t${i}`);
+  }
+  await expect(addLine(db, 'next', 'eleventh', 3)).rejects.toBeInstanceOf(
+    CardFullError,
+  );
+});

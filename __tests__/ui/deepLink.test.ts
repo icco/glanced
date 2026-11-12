@@ -19,3 +19,8 @@ test('parseDeepLinkVariants', () => {
   expect(parseDeepLink('glanced://card/later')).toBeNull();
   expect(parseDeepLink('https://example.com/card/next')).toBeNull();
 });
+
+test('parseDeepLinkMalformedEscapes', () => {
+  expect(parseDeepLink('glanced://card/next?line=%')).toBeNull();
+  expect(parseDeepLink('glanced://card/%E0%A4%A')).toBeNull();
+});

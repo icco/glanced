@@ -65,6 +65,19 @@ class GlancedDbTest {
   }
 
   @Test
+  fun endAbandonedTransactionsReleasesWriter() {
+    val db = GlancedDb.get(context)
+    val executor = java.util.concurrent.Executors.newSingleThreadExecutor()
+    executor.submit { db.beginTransactionNonExclusive() }.get()
+    executor.submit { GlancedDb.endAbandonedTransactions(db) }.get()
+    executor.shutdown()
+    val writer = Thread { db.execSQL("INSERT INTO meta (key, value) VALUES ('after', '1')") }
+    writer.start()
+    writer.join(2000)
+    assertTrue("writer still blocked", !writer.isAlive)
+  }
+
+  @Test
   fun bridgeReturnsEmptyArrayForWrites() {
     val out = SqlBridge.execute(GlancedDb.get(context), "INSERT INTO meta (key, value) VALUES (?, ?)", "[\"k\",\"v\"]")
     assertEquals("[]", out)

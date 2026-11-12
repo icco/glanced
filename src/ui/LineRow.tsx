@@ -68,6 +68,12 @@ export function LineRow({
         <Pressable
           style={styles.textBox}
           testID={line ? `text-${line.id}` : `slot-${number}`}
+          accessibilityRole="button"
+          accessibilityLabel={
+            line
+              ? `Edit line ${number}: ${line.text}`
+              : `Add task on line ${number}`
+          }
           onPress={start}
           onLongPress={line ? () => onMenu?.(line) : undefined}
         >

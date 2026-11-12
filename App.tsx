@@ -145,8 +145,8 @@ export function Root({ db }: { db: Db }) {
               <Text
                 style={[
                   styles.tabText,
-                  dark && styles.light,
-                  tab === t.key && styles.tabActive,
+                  tab === t.key &&
+                    (dark ? styles.tabActiveDark : styles.tabActive),
                 ]}
               >
                 {t.label}
@@ -189,6 +189,7 @@ const styles = StyleSheet.create({
   tab: { flex: 1, alignItems: 'center', paddingVertical: 12 },
   tabText: { fontSize: 14, color: colors.muted },
   tabActive: { color: colors.ink, fontWeight: '700' },
+  tabActiveDark: { color: colors.today, fontWeight: '700' },
 });
 
 export default App;

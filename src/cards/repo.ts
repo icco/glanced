@@ -67,6 +67,19 @@ export async function listLines(db: Db, id: string): Promise<Line[]> {
   return rows.map(toLine);
 }
 
+async function slotFor(tx: Db, id: string, wanted?: number): Promise<number> {
+  if (wanted !== undefined && wanted >= 0 && wanted < LINES_PER_CARD) {
+    const { rows } = await tx.execute(
+      'SELECT 1 FROM lines WHERE card_id = ? AND position = ? AND deleted = 0',
+      [id, wanted],
+    );
+    if (!rows.length) {
+      return wanted;
+    }
+  }
+  return freeSlot(tx, id);
+}
+
 export async function freeSlot(tx: Db, id: string): Promise<number> {
   const { rows } = await tx.execute(
     'SELECT position FROM lines WHERE card_id = ? AND deleted = 0',
@@ -115,7 +128,7 @@ export async function insertLine(
   const line: Line = {
     id: uuidv7(),
     card_id: id,
-    position: position ?? (await freeSlot(tx, id)),
+    position: await slotFor(tx, id, position),
     text,
     signal: 'empty',
     migrated_to: null,
@@ -207,4 +220,29 @@ export async function listTodayCards(
     [beforeDate],
   );
   return rows.map(toCard);
+}
+
+export interface ArchiveRow {
+  card: Card;
+  done: number;
+  total: number;
+}
+
+export async function listArchive(
+  db: Db,
+  beforeDate: string,
+): Promise<ArchiveRow[]> {
+  const { rows } = await db.execute(
+    `SELECT c.*, COUNT(l.id) AS total,
+       COALESCE(SUM(CASE WHEN l.signal = 'done' THEN 1 ELSE 0 END), 0) AS done
+     FROM cards c LEFT JOIN lines l ON l.card_id = c.id AND l.deleted = 0
+     WHERE c.kind = 'today' AND c.deleted = 0 AND c.date < ?
+     GROUP BY c.id ORDER BY c.date DESC`,
+    [beforeDate],
+  );
+  return rows.map(r => ({
+    card: toCard(r),
+    done: Number(r.done),
+    total: Number(r.total),
+  }));
 }

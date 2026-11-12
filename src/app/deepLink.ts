@@ -7,6 +7,14 @@ export interface DeepLink {
 }
 
 export function parseDeepLink(url: string): DeepLink | null {
+  try {
+    return parse(url);
+  } catch {
+    return null;
+  }
+}
+
+function parse(url: string): DeepLink | null {
   const m = /^glanced:\/\/card\/([^?#]+)(?:\?([^#]*))?/.exec(url);
   if (!m) {
     return null;

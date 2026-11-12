@@ -5,7 +5,7 @@ import { getMeta, setMeta } from '../db/meta';
 import type { Db } from '../db/types';
 import { UnauthorizedError } from './api';
 import type { Api } from './api';
-import { applyRemote } from './apply';
+import { applyRemote, resolveCollisions } from './apply';
 import { clearToken } from './auth';
 
 export const PUSH_BATCH = 200;
@@ -43,13 +43,20 @@ async function push(db: Db, api: Api, token: string): Promise<number> {
 async function pull(db: Db, api: Api, token: string): Promise<number> {
   let cursor = Number((await getMeta(db, 'pull_cursor')) ?? 0);
   let pulled = 0;
+  const changed = new Set<string>();
   for (;;) {
     const page = await api.pull(token, cursor, PULL_LIMIT);
-    await applyRemote(db, page.cards, page.lines);
+    const out = await applyRemote(db, page.cards, page.lines, false);
+    out.changedCardIds.forEach(id => changed.add(id));
     pulled += page.cards.length + page.lines.length;
     cursor = page.cursor;
     await setMeta(db, 'pull_cursor', String(cursor));
     if (!page.more) {
+      await db.transaction(async tx => {
+        for (const id of changed) {
+          await resolveCollisions(tx, id);
+        }
+      });
       return pulled;
     }
   }
@@ -82,4 +89,16 @@ export function runSync(
     })();
   }
   return inFlight;
+}
+
+export async function setSyncIdentity(
+  db: Db,
+  baseUrl: string,
+  email: string,
+): Promise<void> {
+  const identity = `${baseUrl.trim().replace(/\/+$/, '')}|${email.trim().toLowerCase()}`;
+  if ((await getMeta(db, 'sync_identity')) !== identity) {
+    await db.execute("DELETE FROM meta WHERE key = 'pull_cursor'");
+    await setMeta(db, 'sync_identity', identity);
+  }
 }

@@ -3,16 +3,10 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useDb } from '../app/DbContext';
 import { formatDate } from '../app/useToday';
 import { subscribeDataChanged } from '../cards/events';
-import type { Card } from '../cards/model';
-import { listLines, listTodayCards } from '../cards/repo';
+import { listArchive } from '../cards/repo';
+import type { ArchiveRow } from '../cards/repo';
 import { CardSignalDots } from '../ui/CardSignalDots';
 import { colors } from '../ui/theme';
-
-interface Row {
-  card: Card;
-  done: number;
-  total: number;
-}
 
 export function ArchiveScreen({
   today,
@@ -22,20 +16,10 @@ export function ArchiveScreen({
   onOpen: (cardId: string) => void;
 }) {
   const db = useDb();
-  const [rows, setRows] = useState<Row[]>([]);
+  const [rows, setRows] = useState<ArchiveRow[]>([]);
 
   const load = useCallback(async () => {
-    const cards = await listTodayCards(db, today);
-    const out: Row[] = [];
-    for (const card of cards) {
-      const lines = await listLines(db, card.id);
-      out.push({
-        card,
-        done: lines.filter(l => l.signal === 'done').length,
-        total: lines.length,
-      });
-    }
-    setRows(out);
+    setRows(await listArchive(db, today));
   }, [db, today]);
 
   useEffect(() => {
@@ -63,7 +47,7 @@ export function ArchiveScreen({
               {formatDate(item.card.date as string)}
             </Text>
             <Text style={styles.count}>
-              {item.done}/{item.total} done
+              {`${item.done}/${item.total} done`}
             </Text>
           </View>
           <CardSignalDots value={item.card.card_signal} />
