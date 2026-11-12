@@ -165,6 +165,7 @@ export function SettingsScreen() {
           </Pressable>
           <Pressable
             testID="settings-signup"
+            accessibilityRole="link"
             style={styles.secondaryButton}
             onPress={() => {
               Linking.openURL(`${url.trim().replace(/\/+$/, '')}/signup`).catch(
