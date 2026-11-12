@@ -73,7 +73,7 @@ The user picked 1. Earlier choices: the user picked a self-hosted Go API with pa
 - **Auth:** passwords hashed with argon2id ([golang.org/x/crypto/argon2](https://pkg.go.dev/golang.org/x/crypto/argon2)). Opaque random session tokens are stored hashed with an expiry, and sent as `Authorization: Bearer`. There's no public sign-up: users are created with a `glanced-api user create` CLI subcommand.
 - **Postgres:** `users`, `sessions`, `cards`, and `lines`, all scoped by `user_id`. Each `cards`/`lines` row has a `server_seq BIGINT` taken from one sequence and updated on every accepted write. Pull returns rows where `server_seq > cursor`. Migrations use the same tool as `etu-backend` (Atlas).
 - **Repo:** create `icco/glanced-api` as a public repo from `icco/go-template`. Publish the image as `ghcr.io/icco/glanced-api:main`.
-- **Deploy:** run it next to `etu-backend` in `icco.me/mist/docker-compose.yml`, behind Caddy at `glanced-api.natwelch.com`, with its own Postgres database on the same server `ETU_DATABASE_URL` points at and a `GLANCED_DATABASE_URL` variable. This is an infra PR in `icco/icco.me`, which the user reviews and merges.
+- **Deploy:** run it next to `etu-backend` in `icco.me/mist/docker-compose.yml`, behind Caddy at `glanced.timeclimbers.com`, with its own Postgres database on the same server `ETU_DATABASE_URL` points at and a `GLANCED_DATABASE_URL` variable. This is an infra PR in `icco/icco.me`, which the user reviews and merges.
 
 ## Testing
 
@@ -87,7 +87,7 @@ The user picked 1. Earlier choices: the user picked a self-hosted Go API with pa
 - Keep the widget provider class name.
 - Sync is JS-only, with background fetch, rather than duplicating sync logic in Kotlin.
 - HTTP+JSON rather than gRPC, and users created by CLI with no public sign-up.
-- Hostname `glanced-api.natwelch.com`.
+- Hostname `glanced.timeclimbers.com`.
 
 ## Builder's calls
 
