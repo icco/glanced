@@ -1,4 +1,4 @@
-import type {Db, Driver, Param} from './types';
+import type { Db, Driver, Param } from './types';
 
 export function serializedDb(driver: Driver): Db {
   let tail: Promise<unknown> = Promise.resolve();
@@ -10,13 +10,15 @@ export function serializedDb(driver: Driver): Db {
   }
 
   const inTx: Db = {
-    execute: async (sql, params = []) => ({rows: await driver.execute(sql, params)}),
+    execute: async (sql, params = []) => ({
+      rows: await driver.execute(sql, params),
+    }),
     transaction: fn => fn(inTx),
   };
 
   return {
     execute: (sql: string, params: Param[] = []) =>
-      exclusive(async () => ({rows: await driver.execute(sql, params)})),
+      exclusive(async () => ({ rows: await driver.execute(sql, params) })),
     transaction: fn =>
       exclusive(async () => {
         await driver.begin();

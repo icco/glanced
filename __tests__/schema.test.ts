@@ -1,8 +1,8 @@
-import {memoryDb} from './helpers/memoryDb';
+import { memoryDb } from './helpers/memoryDb';
 
 test('schemaHasTables', async () => {
   const db = memoryDb();
-  const {rows} = await db.execute(
+  const { rows } = await db.execute(
     "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
   );
   expect(rows.map(r => r.name)).toEqual(['cards', 'lines', 'meta', 'outbox']);
@@ -18,7 +18,9 @@ test('uniqueTodayPerDate', async () => {
 
 test('seedsDeviceId', async () => {
   const db = memoryDb();
-  const {rows} = await db.execute("SELECT value FROM meta WHERE key = 'device_id'");
+  const { rows } = await db.execute(
+    "SELECT value FROM meta WHERE key = 'device_id'",
+  );
   expect(rows[0].value).toBe('device-alice');
 });
 
@@ -30,7 +32,7 @@ test('transactionRollsBackOnError', async () => {
       throw new Error('boom');
     }),
   ).rejects.toThrow('boom');
-  const {rows} = await db.execute("SELECT * FROM meta WHERE key = 'k'");
+  const { rows } = await db.execute("SELECT * FROM meta WHERE key = 'k'");
   expect(rows).toEqual([]);
 });
 
@@ -42,12 +44,14 @@ test('executeWaitsForOpenTransaction', async () => {
     await new Promise<void>(r => setImmediate(() => r()));
     order.push('tx done');
   });
-  const outside = db.execute("SELECT value FROM meta WHERE key = 'k'").then(r => {
-    order.push('outside');
-    return r;
-  });
+  const outside = db
+    .execute("SELECT value FROM meta WHERE key = 'k'")
+    .then(r => {
+      order.push('outside');
+      return r;
+    });
   await t;
-  const {rows} = await outside;
+  const { rows } = await outside;
   expect(order).toEqual(['tx done', 'outside']);
   expect(rows[0].value).toBe('tx');
 });

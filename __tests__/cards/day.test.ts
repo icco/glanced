@@ -14,7 +14,9 @@ import {
 } from '../../src/cards/day';
 
 test('localDateUsesLocalZone', () => {
-  expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toBe('Pacific/Auckland');
+  expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toBe(
+    'Pacific/Auckland',
+  );
   expect(localDate(new Date('2026-11-12T12:30:00Z'))).toBe('2026-11-13');
 });
 
