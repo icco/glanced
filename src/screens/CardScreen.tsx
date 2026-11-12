@@ -108,11 +108,16 @@ export function CardScreen({
     }
   };
 
-  const onSave = (text: string, position: number, line?: Line) => {
-    if (line) {
-      run(text ? updateText(db, line.id, text) : deleteLine(db, line.id));
-    } else if (text) {
-      run(addLine(db, id, text, position));
+  const onSave = async (text: string, position: number, line?: Line) => {
+    try {
+      if (line) {
+        await (text ? updateText(db, line.id, text) : deleteLine(db, line.id));
+      } else if (text) {
+        await addLine(db, id, text, position);
+      }
+    } catch (e) {
+      fail(e);
+      throw e;
     }
   };
 

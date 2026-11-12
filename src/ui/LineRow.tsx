@@ -10,7 +10,7 @@ interface Props {
   highlighted?: boolean;
   onCycle?: (line: Line) => void;
   onMenu?: (line: Line) => void;
-  onSave: (text: string, line?: Line) => void;
+  onSave: (text: string, line?: Line) => Promise<void>;
 }
 
 export function LineRow({
@@ -30,14 +30,20 @@ export function LineRow({
     setDraft(line?.text ?? '');
     setEditing(true);
   };
-  const finish = () => {
+  const finish = async () => {
     if (saved.current) {
       return;
     }
     saved.current = true;
-    setEditing(false);
-    if (draft !== (line?.text ?? '')) {
-      onSave(draft.trim(), line);
+    if (draft === (line?.text ?? '')) {
+      setEditing(false);
+      return;
+    }
+    try {
+      await onSave(draft.trim(), line);
+      setEditing(false);
+    } catch {
+      saved.current = false;
     }
   };
   const muted = line?.signal === 'done' || line?.signal === 'migrated';
