@@ -1,5 +1,11 @@
 <resources>
     <string name="app_name">Glanced</string>
-    <string name="widget_description">Your top task — tap to complete</string>
-    <string name="widget_empty">Tap to open Glanced</string>
+    <string name="widget_description">Today, Next, and Someday cards</string>
+    <string name="tab_today">Today</string>
+    <string name="tab_next">Next</string>
+    <string name="tab_someday">Someday</string>
+    <string name="widget_add">+</string>
+    <string name="widget_empty_card">Nothing here yet</string>
+    <string name="widget_carry_over">Carry over %1$d</string>
+    <string name="widget_more">+%1$d more</string>
 </resources>
