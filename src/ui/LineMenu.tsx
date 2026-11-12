@@ -1,5 +1,6 @@
 import React from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { cardId } from '../cards/model';
 import type { Kind, Line } from '../cards/model';
 import { colors } from './theme';
 
@@ -16,12 +17,14 @@ const kindLabels: Record<Kind, string> = {
 
 export function LineMenu({
   line,
-  currentKind,
+  currentCardId,
+  today,
   onAction,
   onClose,
 }: {
   line: Line | null;
-  currentKind: Kind;
+  currentCardId: string;
+  today: string;
   onAction: (line: Line, action: MenuAction) => void;
   onClose: () => void;
 }) {
@@ -42,7 +45,7 @@ export function LineMenu({
     </Pressable>
   );
   const targets = (['today', 'next', 'someday'] as Kind[]).filter(
-    k => k !== currentKind,
+    k => cardId(k, today) !== currentCardId,
   );
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose}>

@@ -86,3 +86,16 @@ test('carryOverRollsBackWhenFull', async () => {
     outboxBefore,
   );
 });
+
+test('carryOverSkipsLinesChangedSinceSnapshot', async () => {
+  const db = memoryDb();
+  const from = 'today:2026-11-11';
+  const open = await addLine(db, from, 'still open');
+  const done = await addLine(db, from, 'done meanwhile');
+  await setSignal(db, done.id, 'done');
+  const copies = await carryOver(db, from, '2026-11-12', [open.id, done.id]);
+  expect(copies.map(c => c.text)).toEqual(['still open']);
+  const again = await carryOver(db, from, '2026-11-12', [open.id]);
+  expect(again).toEqual([]);
+  expect((await listLines(db, 'today:2026-11-12')).length).toBe(1);
+});

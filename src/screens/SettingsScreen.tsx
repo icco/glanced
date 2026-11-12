@@ -88,7 +88,7 @@ export function SettingsScreen() {
       const token = await getToken();
       await clearToken();
       if (token) {
-        await createApi(url.trim()).logout(token);
+        await createApi(await apiBaseUrl(db)).logout(token);
       }
     });
 

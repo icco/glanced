@@ -145,7 +145,8 @@ export function CardScreen({
       ) : null}
       <LineMenu
         line={menuLine}
-        currentKind={kind}
+        currentCardId={id}
+        today={today}
         onAction={onMenuAction}
         onClose={() => setMenuLine(null)}
       />

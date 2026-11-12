@@ -212,3 +212,19 @@ test('activeTabVisibleInDarkMode', async () => {
     spy.mockRestore();
   }
 });
+
+test('archivedLineCanMoveToToday', async () => {
+  const db = memoryDb();
+  const line = await addLine(db, 'today:2026-01-02', 'Old task');
+  const r = await render(<Root db={db} />);
+  await press(r, 'tab-archive');
+  await press(r, 'archive-today:2026-01-02');
+  await act(async () => {
+    byTestId(r, `text-${line.id}`).props.onLongPress();
+  });
+  await flush();
+  expect(hasTestId(r, 'menu-move-today')).toBe(true);
+  await press(r, 'menu-move-today');
+  const today = await listLines(db, `today:${localDate(new Date())}`);
+  expect(today.map(l => l.id)).toEqual([line.id]);
+});

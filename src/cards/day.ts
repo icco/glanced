@@ -48,6 +48,12 @@ export async function carryOver(
       if (original.card_id !== fromCardId) {
         throw new Error(`line ${id} is not on ${fromCardId}`);
       }
+      if (
+        original.deleted ||
+        (original.signal !== 'empty' && original.signal !== 'half')
+      ) {
+        continue;
+      }
       const copy = await insertLine(tx, target, original.text);
       await touch(tx, original, { signal: 'migrated', migrated_to: copy.id });
       out.push(copy);
