@@ -1,0 +1,195 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+} from 'react-native';
+import { useDb } from '../app/DbContext';
+import { subscribeDataChanged } from '../cards/events';
+import { getMeta, setMeta } from '../db/meta';
+import { createApi } from '../sync/api';
+import { clearToken, getToken, setToken } from '../sync/auth';
+import { apiBaseUrl, syncNow } from '../sync/scheduler';
+import { setSyncIdentity } from '../sync/sync';
+import { colors } from '../ui/theme';
+
+function ago(ms: number): string {
+  const s = Math.round((Date.now() - ms) / 1000);
+  if (s < 60) {
+    return 'just now';
+  }
+  if (s < 3600) {
+    return `${Math.round(s / 60)} min ago`;
+  }
+  if (s < 86400) {
+    return `${Math.round(s / 3600)} h ago`;
+  }
+  return `${Math.round(s / 86400)} d ago`;
+}
+
+export function SettingsScreen() {
+  const db = useDb();
+  const [url, setUrl] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [signedIn, setSignedIn] = useState(false);
+  const [lastSync, setLastSync] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    setUrl(await apiBaseUrl(db));
+    setSignedIn(!!(await getToken()));
+    setLastSync(await getMeta(db, 'last_sync_at'));
+    setError(await getMeta(db, 'last_sync_error'));
+  }, [db]);
+
+  useEffect(() => {
+    load();
+    return subscribeDataChanged(() => {
+      load();
+    });
+  }, [load]);
+
+  const act = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    let failure: string | null = null;
+    try {
+      await fn();
+    } catch (e) {
+      failure = e instanceof Error ? e.message : String(e);
+    }
+    try {
+      await load();
+    } catch (e) {
+      failure = failure ?? (e instanceof Error ? e.message : String(e));
+    }
+    if (failure) {
+      setError(failure);
+    }
+    setBusy(false);
+  };
+
+  const signIn = () =>
+    act(async () => {
+      await setMeta(db, 'api_base_url', url.trim());
+      await setSyncIdentity(db, url, email);
+      const token = await createApi(url.trim()).login(email.trim(), password);
+      await setToken(token);
+      setPassword('');
+      await syncNow(db);
+    });
+
+  const signOut = () =>
+    act(async () => {
+      const token = await getToken();
+      await clearToken();
+      if (token) {
+        await createApi(await apiBaseUrl(db)).logout(token);
+      }
+    });
+
+  return (
+    <ScrollView
+      contentContainerStyle={styles.body}
+      keyboardShouldPersistTaps="handled"
+    >
+      <Text style={styles.label}>Server</Text>
+      <TextInput
+        testID="settings-url"
+        style={styles.input}
+        value={url}
+        onChangeText={setUrl}
+        autoCapitalize="none"
+        autoCorrect={false}
+      />
+      {signedIn ? (
+        <>
+          <Text style={styles.status}>
+            Signed in. Last synced {lastSync ? ago(Number(lastSync)) : 'never'}.
+          </Text>
+          <Pressable
+            testID="settings-sync"
+            style={styles.button}
+            disabled={busy}
+            onPress={() =>
+              act(async () => {
+                await syncNow(db);
+              })
+            }
+          >
+            <Text style={styles.buttonText}>Sync now</Text>
+          </Pressable>
+          <Pressable
+            testID="settings-signout"
+            style={styles.button}
+            disabled={busy}
+            onPress={signOut}
+          >
+            <Text style={styles.buttonText}>Sign out</Text>
+          </Pressable>
+        </>
+      ) : (
+        <>
+          <Text style={styles.status}>
+            Signed out. Cards stay on this device until you sign in.
+          </Text>
+          <Text style={styles.label}>Email</Text>
+          <TextInput
+            testID="settings-email"
+            style={styles.input}
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            keyboardType="email-address"
+          />
+          <Text style={styles.label}>Password</Text>
+          <TextInput
+            testID="settings-password"
+            style={styles.input}
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+          />
+          <Pressable
+            testID="settings-signin"
+            style={styles.button}
+            disabled={busy}
+            onPress={signIn}
+          >
+            <Text style={styles.buttonText}>Sign in</Text>
+          </Pressable>
+        </>
+      )}
+      {error ? (
+        <Text style={styles.error}>{`Last error: ${error}`}</Text>
+      ) : null}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  body: { padding: 16, gap: 8 },
+  label: { fontSize: 13, color: colors.muted, marginTop: 8 },
+  input: {
+    backgroundColor: colors.today,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    fontSize: 16,
+    color: colors.ink,
+  },
+  status: { fontSize: 15, color: colors.muted, marginVertical: 8 },
+  button: {
+    backgroundColor: colors.ink,
+    borderRadius: 8,
+    padding: 12,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  buttonText: { color: colors.today, fontSize: 16, fontWeight: '600' },
+  error: { color: '#B3261E', marginTop: 12 },
+});

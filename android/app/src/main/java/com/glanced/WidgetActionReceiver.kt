@@ -1,0 +1,76 @@
+package com.glanced
+
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.util.Log
+
+class WidgetActionReceiver : BroadcastReceiver() {
+  override fun onReceive(context: Context, intent: Intent) {
+    val pending = goAsync()
+    Thread {
+          try {
+            handle(context.applicationContext, intent)
+          } catch (e: Exception) {
+            Log.e(TAG, "widget action ${intent.action} failed", e)
+          } finally {
+            pending.finish()
+          }
+        }
+        .start()
+  }
+
+  private fun handle(context: Context, intent: Intent) {
+    when (intent.action) {
+      ACTION_TAB -> {
+        val widgetId = intent.getIntExtra(EXTRA_WIDGET_ID, -1)
+        val tab = intent.getStringExtra(EXTRA_TAB) ?: return
+        WidgetPrefs.setTab(context, widgetId, tab)
+      }
+      ACTION_CYCLE -> {
+        val lineId = intent.getStringExtra(EXTRA_LINE_ID) ?: return
+        val db = GlancedDb.get(context)
+        WidgetStore.cycleSignal(db, lineId, System.currentTimeMillis(), GlancedDb.deviceId(db))
+      }
+      else -> {
+        MidnightScheduler.schedule(context)
+      }
+    }
+    WidgetUpdater.updateAll(context)
+  }
+
+  companion object {
+    private const val TAG = "GlancedWidget"
+    const val ACTION_TAB = "com.glanced.ACTION_TAB"
+    const val ACTION_CYCLE = "com.glanced.ACTION_CYCLE"
+    const val ACTION_MIDNIGHT = "com.glanced.ACTION_MIDNIGHT"
+    const val EXTRA_WIDGET_ID = "widget_id"
+    const val EXTRA_TAB = "tab"
+    const val EXTRA_LINE_ID = "line_id"
+
+    private fun broadcast(context: Context, code: Int, intent: Intent): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            code,
+            intent.setClass(context, WidgetActionReceiver::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+    fun tabIntent(context: Context, widgetId: Int, tab: String): PendingIntent =
+        broadcast(
+            context,
+            widgetId * 100 + listOf("today", "next", "someday").indexOf(tab),
+            Intent(ACTION_TAB).putExtra(EXTRA_WIDGET_ID, widgetId).putExtra(EXTRA_TAB, tab),
+        )
+
+    fun cycleIntent(context: Context, widgetId: Int, row: Int, lineId: String): PendingIntent =
+        broadcast(
+            context,
+            widgetId * 100 + 10 + row,
+            Intent(ACTION_CYCLE).putExtra(EXTRA_LINE_ID, lineId),
+        )
+
+    fun midnightIntent(context: Context): PendingIntent = broadcast(context, -1, Intent(ACTION_MIDNIGHT))
+  }
+}

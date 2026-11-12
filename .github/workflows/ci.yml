@@ -1,43 +1,37 @@
 name: CI
-
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
-
+    branches:
+      - main
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-
       - uses: actions/setup-node@v6
         with:
-          node-version: '25'
+          node-version: "25"
           cache: npm
-
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '21'
-
+          java-version: "21"
       - uses: android-actions/setup-android@v4
         with:
           # The default includes the obsolete SDK "tools" package.
-          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
-
+          packages: platform-tools platforms;android-36 build-tools;36.0.0
       - name: Install dependencies
         run: npm ci
-
       - name: Lint
         run: npm run lint
-
       - name: Unit tests
         run: npm test
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
-
+      - name: Kotlin unit tests
+        run: cd android && ./gradlew :app:testDebugUnitTest --no-daemon
       - name: Assemble Android debug
         run: cd android && ./gradlew assembleDebug --no-daemon

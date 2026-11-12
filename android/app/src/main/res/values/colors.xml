@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="widget_background">#FF16213E</color>
-    <color name="widget_text">#FFEAEAEA</color>
+    <color name="card_today">#FFFAF8F3</color>
+    <color name="card_next">#FFF3E9C9</color>
+    <color name="card_someday">#FFD9C4A0</color>
+    <color name="ink">#FF2B2B2B</color>
+    <color name="ink_muted">#FF8A8A8A</color>
 </resources>

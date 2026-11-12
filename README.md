@@ -1,8 +1,14 @@
 # Glanced
 
-React Native **Android** app for a short task queue with a **home screen widget**: the widget shows your **top task**; **tap the widget** to mark it done and show the next one. Manage tasks in the app (add, edit, reorder, remove).
+React Native Android app and home screen widget for Analog-style task cards: a fresh **Today** card each day, plus running **Next** and **Someday** cards, with an archive of past days. Data lives on the device and syncs through [glanced-api](https://github.com/icco/glanced-api).
 
-Inspired by [One Task](https://sindresorhus.com/one-task) and [One Thing](https://sindresorhus.com/one-thing).
+## Usage
+
+- Each card has 10 lines. Tap a line to edit it, tap its dot to cycle to do, in progress, and done, and long-press for delegated, move, or delete.
+- Tap the three dots on a Today card to rate the day.
+- On a new day, the app offers to carry over unfinished lines from the last Today card.
+- Add the widget: long-press the home screen, then Widgets, then Glanced. Switch cards with its tabs, tap a dot to check off a line, and tap a line or + to open the app.
+- To sync, open Settings (the gear), and sign in with an account created by `glanced-api user create`. Without an account, everything stays on the device.
 
 ## Requirements
 
