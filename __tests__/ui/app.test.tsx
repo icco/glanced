@@ -122,3 +122,43 @@ test('todayTabFollowsDateChange', async () => {
     jest.useRealTimers();
   }
 });
+
+test('submitThenBlurSavesNewLineOnce', async () => {
+  const db = memoryDb();
+  const r = await render(<Root db={db} />);
+  await press(r, 'slot-1');
+  const input = byTestId(r, 'input-new-1');
+  await act(async () => {
+    input.props.onChangeText('Buy stamps');
+  });
+  await act(async () => {
+    byTestId(r, 'input-new-1').props.onSubmitEditing();
+    byTestId(r, 'input-new-1').props.onBlur();
+  });
+  await flush();
+  const lines = await listLines(db, `today:${localDate(new Date())}`);
+  expect(lines.map(l => l.text)).toEqual(['Buy stamps']);
+});
+
+test('midnightDoesNotReapplyLaunchLink', async () => {
+  const { Linking } = require('react-native');
+  const spy = jest
+    .spyOn(Linking, 'getInitialURL')
+    .mockResolvedValue('glanced://card/next');
+  jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick'] });
+  try {
+    jest.setSystemTime(new Date(2026, 10, 12, 23, 59, 0));
+    const r = await render(<Root db={memoryDb()} />);
+    expect(hasTestId(r, 'card-next')).toBe(true);
+    await press(r, 'tab-someday');
+    await act(async () => {
+      jest.setSystemTime(new Date(2026, 10, 13, 0, 0, 5));
+      jest.advanceTimersByTime(70_000);
+    });
+    await flush();
+    expect(hasTestId(r, 'card-someday')).toBe(true);
+  } finally {
+    jest.useRealTimers();
+    spy.mockRestore();
+  }
+});

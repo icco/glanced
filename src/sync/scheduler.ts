@@ -1,7 +1,7 @@
 import { AppState } from 'react-native';
 import BackgroundFetch from 'react-native-background-fetch';
 import type { HeadlessEvent } from 'react-native-background-fetch';
-import { setWriteListener } from '../cards/events';
+import { emitDataChanged, setWriteListener } from '../cards/events';
 import { openDb } from '../db/native';
 import type { Db } from '../db/types';
 import { DEFAULT_API_BASE_URL, createApi } from './api';
@@ -37,6 +37,7 @@ export async function syncNow(db: Db, fetchFn: typeof fetch = fetch) {
       'last_sync_error',
       e instanceof Error ? e.message : String(e),
     );
+    emitDataChanged();
     throw e;
   }
 }

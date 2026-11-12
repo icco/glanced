@@ -35,3 +35,18 @@ test('apiBaseUrlDefaultsAndOverrides', async () => {
   await setMeta(db, 'api_base_url', 'https://glanced.example');
   expect(await apiBaseUrl(db)).toBe('https://glanced.example');
 });
+
+test('syncNowErrorNotifiesScreens', async () => {
+  mockedGetToken.mockResolvedValue('tok');
+  const { subscribeDataChanged } = jest.requireActual<
+    typeof import('../../src/cards/events')
+  >('../../src/cards/events');
+  let calls = 0;
+  const off = subscribeDataChanged(() => {
+    calls++;
+  });
+  const fetchFn = jest.fn(() => Promise.reject(new Error('offline')));
+  await expect(syncNow(memoryDb(), fetchFn as any)).rejects.toThrow('offline');
+  off();
+  expect(calls).toBe(1);
+});

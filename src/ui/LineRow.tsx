@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Line } from '../cards/model';
 import { SignalDot } from './SignalDot';
@@ -23,12 +23,18 @@ export function LineRow({
 }: Props) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
+  const saved = useRef(false);
 
   const start = () => {
+    saved.current = false;
     setDraft(line?.text ?? '');
     setEditing(true);
   };
   const finish = () => {
+    if (saved.current) {
+      return;
+    }
+    saved.current = true;
     setEditing(false);
     if (draft !== (line?.text ?? '')) {
       onSave(draft.trim(), line);

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Linking,
   Pressable,
@@ -33,6 +33,8 @@ const tabs: { key: Tab; label: string }[] = [
 export function Root({ db }: { db: Db }) {
   const dark = useColorScheme() === 'dark';
   const today = useToday();
+  const todayRef = useRef(today);
+  todayRef.current = today;
   const [tab, setTab] = useState<Tab>('today');
   const [archived, setArchived] = useState<string | null>(null);
   const [link, setLink] = useState<DeepLink | null>(null);
@@ -45,7 +47,7 @@ export function Root({ db }: { db: Db }) {
       }
       const { kind, date } = parseCardId(parsed.cardId);
       setLink(parsed);
-      if (kind === 'today' && date !== today) {
+      if (kind === 'today' && date !== todayRef.current) {
         setTab('archive');
         setArchived(parsed.cardId);
       } else {
@@ -58,7 +60,7 @@ export function Root({ db }: { db: Db }) {
       .catch(() => undefined);
     const sub = Linking.addEventListener('url', e => open(e.url));
     return () => sub.remove();
-  }, [today]);
+  }, []);
 
   const select = (t: Tab) => {
     setTab(t);
