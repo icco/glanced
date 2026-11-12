@@ -24,6 +24,7 @@ export function LineRow({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const saved = useRef(false);
+  const [saving, setSaving] = useState(false);
 
   const start = () => {
     saved.current = false;
@@ -39,11 +40,14 @@ export function LineRow({
       setEditing(false);
       return;
     }
+    setSaving(true);
     try {
       await onSave(draft.trim(), line);
       setEditing(false);
     } catch {
       saved.current = false;
+    } finally {
+      setSaving(false);
     }
   };
   const muted = line?.signal === 'done' || line?.signal === 'migrated';
@@ -65,6 +69,7 @@ export function LineRow({
           testID={line ? `input-${line.id}` : `input-new-${number}`}
           style={styles.input}
           value={draft}
+          editable={!saving}
           onChangeText={setDraft}
           onBlur={finish}
           onSubmitEditing={finish}
