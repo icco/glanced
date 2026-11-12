@@ -49,8 +49,9 @@ The user picked 1. Earlier choices: the user picked a self-hosted Go API with pa
 - Keep the existing RN 0.85 scaffold, build setup, signing, release workflow, and `patches/`. Replace `App.tsx`, the `NativeGlancedTasks` TurboModule, `TaskStore.kt`, and the widget code.
 - **Storage:** one SQLite database in the app's files directory, opened by RN through [op-sqlite](https://github.com/OP-Engineering/op-sqlite) and by Kotlin through `android.database.sqlite`. Use WAL mode, so the widget can write while the app is reading. All schema migrations live in one place (Kotlin, run on first open from either side), so the two sides can't drift apart.
 - **Schema:**
-  - `cards(id TEXT PK, kind TEXT CHECK in today|next|someday, date TEXT NULL, card_signal INT 0..3, updated_at INT, deleted INT)`. `date` is a local `YYYY-MM-DD` for Today cards and NULL for the other two. Unique on `(kind, date)` among rows that aren't deleted.
-  - `lines(id TEXT PK, card_id TEXT, position INT 0..9, text TEXT, signal TEXT CHECK in empty|half|done|delegated|migrated, migrated_to TEXT NULL, updated_at INT, deleted INT)`.
+  - `cards(id TEXT PK, kind TEXT CHECK in today|next|someday, date TEXT NULL, card_signal INT 0..3, updated_at INT, device_id TEXT, deleted INT)`. `date` is a local `YYYY-MM-DD` for Today cards and NULL for the other two. Unique on `(kind, date)` among rows that aren't deleted.
+  - `lines(id TEXT PK, card_id TEXT, position INT >= 0, text TEXT, signal TEXT CHECK in empty|half|done|delegated|migrated, migrated_to TEXT NULL, updated_at INT, device_id TEXT, deleted INT)`. Positions 0 to 9 are the card's lines, and 10 and up are overflow.
+  - The schema lives in one file, `android/app/src/main/assets/schema.sql`. Kotlin applies it, and the JS tests load the same file.
   - `outbox(seq INTEGER PK AUTOINCREMENT, entity TEXT, entity_id TEXT, payload TEXT)`, holding a full row snapshot.
   - `meta(key TEXT PK, value TEXT)`, holding the pull cursor, device ID, and auth state.
 - **IDs and clocks:** card IDs are deterministic (`next`, `someday`, `today:YYYY-MM-DD`), so two devices that each create the same card offline, or a device signing in with local-only data, converge on one card. Line IDs are UUIDv7, generated on the client.
@@ -71,9 +72,9 @@ The user picked 1. Earlier choices: the user picked a self-hosted Go API with pa
   - `POST /v1/sync/push {device_id, cards[], lines[]}` returns `{accepted}`, applying last write wins per row.
   - `GET /v1/sync/pull?cursor=N` returns `{cards[], lines[], cursor}`.
 - **Auth:** passwords hashed with argon2id ([golang.org/x/crypto/argon2](https://pkg.go.dev/golang.org/x/crypto/argon2)). Opaque random session tokens are stored hashed with an expiry, and sent as `Authorization: Bearer`. There's no public sign-up: users are created with a `glanced-api user create` CLI subcommand.
-- **Postgres:** `users`, `sessions`, `cards`, and `lines`, all scoped by `user_id`. Each `cards`/`lines` row has a `server_seq BIGINT` taken from one sequence and updated on every accepted write. Pull returns rows where `server_seq > cursor`. Migrations use the same tool as `etu-backend` (Atlas).
+- **Postgres:** `users`, `sessions`, `cards`, and `lines`, all scoped by `user_id`. Each `cards`/`lines` row has a `server_seq BIGINT` taken from one sequence and updated on every accepted write. Pull returns rows where `server_seq > cursor`. The schema is created with GORM `AutoMigrate`, following the owner's Go conventions (chi, GORM, gutil).
 - **Repo:** create `icco/glanced-api` as a public repo from `icco/go-template`. Publish the image as `ghcr.io/icco/glanced-api:main`.
-- **Deploy:** run it next to `etu-backend` in `icco.me/mist/docker-compose.yml`, behind Caddy at `glanced.timeclimbers.com`, with its own Postgres database on the same server `ETU_DATABASE_URL` points at and a `GLANCED_DATABASE_URL` variable. This is an infra PR in `icco/icco.me`, which the user reviews and merges.
+- **Deploy:** run it next to `etu-backend` in `icco.me/mist/docker-compose.yml`, behind Caddy at `glanced.timeclimbers.com`, with its own Postgres database on the same server `ETU_DATABASE_URL` points at and a `GLANCED_DATABASE_URL` variable read from the Secret Manager secret `mist-glanced-database-url`, in the same way as `ETU_DATABASE_URL`. This is an infra PR in `icco/icco.me`, which the user reviews and merges.
 
 ## Testing
 
