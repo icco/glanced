@@ -66,4 +66,5 @@ test('createAccountOpensSignupOnTypedServer', async () => {
   expect(Linking.openURL).toHaveBeenCalledWith(
     'https://glanced.example/signup',
   );
+  expect(byTestId(r, 'settings-signup').props.accessibilityRole).toBe('link');
 });
