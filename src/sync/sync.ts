@@ -1,6 +1,7 @@
 import type { Card, Line } from '../cards/model';
 import { emitDataChanged } from '../cards/events';
 import { refreshWidgets } from '../db/native';
+import { getMeta, setMeta } from '../db/meta';
 import type { Db } from '../db/types';
 import { UnauthorizedError } from './api';
 import type { Api } from './api';
@@ -9,24 +10,6 @@ import { clearToken } from './auth';
 
 export const PUSH_BATCH = 200;
 export const PULL_LIMIT = 500;
-
-async function getMeta(db: Db, key: string): Promise<string | null> {
-  const { rows } = await db.execute('SELECT value FROM meta WHERE key = ?', [
-    key,
-  ]);
-  return rows.length ? (rows[0].value as string) : null;
-}
-
-export async function setMeta(
-  db: Db,
-  key: string,
-  value: string,
-): Promise<void> {
-  await db.execute('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', [
-    key,
-    value,
-  ]);
-}
 
 async function push(db: Db, api: Api, token: string): Promise<number> {
   const deviceId = (await getMeta(db, 'device_id')) as string;

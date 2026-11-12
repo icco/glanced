@@ -1,7 +1,7 @@
 import { memoryDb } from '../helpers/memoryDb';
 import { getToken } from '../../src/sync/auth';
 import { apiBaseUrl, syncNow } from '../../src/sync/scheduler';
-import { setMeta } from '../../src/sync/sync';
+import { setMeta } from '../../src/db/meta';
 
 jest.mock('../../src/sync/auth', () => ({
   getToken: jest.fn(),

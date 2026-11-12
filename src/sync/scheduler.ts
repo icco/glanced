@@ -6,7 +6,8 @@ import { openDb } from '../db/native';
 import type { Db } from '../db/types';
 import { DEFAULT_API_BASE_URL, createApi } from './api';
 import { getToken } from './auth';
-import { runSync, setMeta } from './sync';
+import { setMeta } from '../db/meta';
+import { runSync } from './sync';
 
 const WRITE_DEBOUNCE_MS = 2000;
 
