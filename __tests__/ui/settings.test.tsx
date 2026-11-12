@@ -56,6 +56,7 @@ test('signOutUsesStoredServer', async () => {
 
 test('createAccountOpensSignupOnTypedServer', async () => {
   const { Linking } = require('react-native');
+  (Linking.openURL as jest.Mock).mockResolvedValueOnce(true);
   const r = await render(<Root db={memoryDb()} />);
   await press(r, 'tab-settings');
   await act(async () => {
