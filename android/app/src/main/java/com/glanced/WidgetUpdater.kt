@@ -26,7 +26,7 @@ object WidgetUpdater {
   fun updateAll(context: Context) {
     val app = context.applicationContext
     val mgr = AppWidgetManager.getInstance(app)
-    for (widgetId in mgr.getAppWidgetIds(ComponentName(app, TaskWidgetProvider::class.java))) {
+    for (widgetId in mgr.getAppWidgetIds(ComponentName(app, CardWidgetProvider::class.java))) {
       mgr.updateAppWidget(widgetId, render(app, widgetId, LocalDate.now()))
     }
   }

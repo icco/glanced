@@ -34,6 +34,15 @@ class GlancedDbTest {
   }
 
   @Test
+  fun firstOpenDeletesOldTaskQueue() {
+    GlancedDb.closeForTest()
+    context.deleteDatabase("glanced.db")
+    context.getSharedPreferences("glanced_tasks", android.content.Context.MODE_PRIVATE).edit().putString("tasks_json", "[]").commit()
+    GlancedDb.get(context)
+    assertTrue(context.getSharedPreferences("glanced_tasks", android.content.Context.MODE_PRIVATE).all.isEmpty())
+  }
+
+  @Test
   fun deviceIdStable() {
     val first = GlancedDb.deviceId(GlancedDb.get(context))
     GlancedDb.closeForTest()

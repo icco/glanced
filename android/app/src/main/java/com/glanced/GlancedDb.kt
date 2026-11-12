@@ -37,6 +37,7 @@ object GlancedDb {
     override fun onCreate(db: SQLiteDatabase) {
       val schema = context.assets.open("schema.sql").bufferedReader().use { it.readText() }
       schema.split(';').map { it.trim() }.filter { it.isNotEmpty() }.forEach(db::execSQL)
+      context.deleteSharedPreferences("glanced_tasks")
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit

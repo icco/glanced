@@ -5,7 +5,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import java.time.LocalDate
 
-class TaskWidgetProvider : AppWidgetProvider() {
+class CardWidgetProvider : AppWidgetProvider() {
   override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
     val today = LocalDate.now()
     for (id in appWidgetIds) {
