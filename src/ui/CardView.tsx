@@ -16,7 +16,7 @@ interface Props {
   onCardSignal?: (n: 0 | 1 | 2 | 3) => void;
   onCycle: (line: Line) => void;
   onMenu: (line: Line) => void;
-  onSave: (text: string, position: number, line?: Line) => void;
+  onSave: (text: string, position: number, line?: Line) => Promise<void>;
 }
 
 export function CardView(p: Props) {

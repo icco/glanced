@@ -228,3 +228,69 @@ test('archivedLineCanMoveToToday', async () => {
   const today = await listLines(db, `today:${localDate(new Date())}`);
   expect(today.map(l => l.id)).toEqual([line.id]);
 });
+
+test('failedSaveKeepsDraftForRetry', async () => {
+  const db = memoryDb();
+  let fail = true;
+  const flaky = {
+    execute: (sql: string, params?: any[]) =>
+      fail && sql.startsWith('INSERT OR REPLACE INTO lines')
+        ? Promise.reject(new Error('disk full'))
+        : db.execute(sql, params),
+    transaction: <T,>(fn: (tx: any) => Promise<T>) =>
+      db.transaction(tx =>
+        fn({
+          execute: (sql: string, params?: any[]) =>
+            fail && sql.startsWith('INSERT OR REPLACE INTO lines')
+              ? Promise.reject(new Error('disk full'))
+              : tx.execute(sql, params),
+          transaction: tx.transaction,
+        }),
+      ),
+  };
+  const r = await render(<Root db={flaky} />);
+  await press(r, 'slot-1');
+  await act(async () => {
+    byTestId(r, 'input-new-1').props.onChangeText('Buy stamps');
+  });
+  await act(async () => {
+    byTestId(r, 'input-new-1').props.onSubmitEditing();
+  });
+  await flush();
+  expect(allText(r)).toContain('disk full');
+  expect(byTestId(r, 'input-new-1').props.value).toBe('Buy stamps');
+  fail = false;
+  await act(async () => {
+    byTestId(r, 'input-new-1').props.onSubmitEditing();
+  });
+  await flush();
+  const lines = await listLines(db, `today:${localDate(new Date())}`);
+  expect(lines.map(l => l.text)).toEqual(['Buy stamps']);
+});
+
+test('inputLockedWhileSaving', async () => {
+  const db = memoryDb();
+  let release!: () => void;
+  const gate = new Promise<void>(r => {
+    release = r;
+  });
+  const slow = {
+    execute: (sql: string, params?: any[]) => db.execute(sql, params),
+    transaction: <T,>(fn: (tx: any) => Promise<T>) =>
+      gate.then(() => db.transaction(fn)),
+  };
+  const r = await render(<Root db={slow} />);
+  await press(r, 'slot-1');
+  await act(async () => {
+    byTestId(r, 'input-new-1').props.onChangeText('Buy stamps');
+  });
+  await act(async () => {
+    byTestId(r, 'input-new-1').props.onSubmitEditing();
+  });
+  expect(byTestId(r, 'input-new-1').props.editable).toBe(false);
+  await act(async () => {
+    release();
+  });
+  await flush();
+  expect(hasTestId(r, 'input-new-1')).toBe(false);
+});

@@ -10,7 +10,7 @@ interface Props {
   highlighted?: boolean;
   onCycle?: (line: Line) => void;
   onMenu?: (line: Line) => void;
-  onSave: (text: string, line?: Line) => void;
+  onSave: (text: string, line?: Line) => Promise<void>;
 }
 
 export function LineRow({
@@ -24,20 +24,30 @@ export function LineRow({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const saved = useRef(false);
+  const [saving, setSaving] = useState(false);
 
   const start = () => {
     saved.current = false;
     setDraft(line?.text ?? '');
     setEditing(true);
   };
-  const finish = () => {
+  const finish = async () => {
     if (saved.current) {
       return;
     }
     saved.current = true;
-    setEditing(false);
-    if (draft !== (line?.text ?? '')) {
-      onSave(draft.trim(), line);
+    if (draft === (line?.text ?? '')) {
+      setEditing(false);
+      return;
+    }
+    setSaving(true);
+    try {
+      await onSave(draft.trim(), line);
+      setEditing(false);
+    } catch {
+      saved.current = false;
+    } finally {
+      setSaving(false);
     }
   };
   const muted = line?.signal === 'done' || line?.signal === 'migrated';
@@ -59,6 +69,7 @@ export function LineRow({
           testID={line ? `input-${line.id}` : `input-new-${number}`}
           style={styles.input}
           value={draft}
+          editable={!saving}
           onChangeText={setDraft}
           onBlur={finish}
           onSubmitEditing={finish}
