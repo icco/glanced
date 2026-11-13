@@ -1,7 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import type { Signal } from '../cards/model';
-import { colors } from './theme';
+import type { Palette } from './theme';
+import { useStyles } from './theme';
 
 const glyphs: Record<Signal, string> = {
   empty: '○',
@@ -20,6 +21,7 @@ export function SignalDot({
   onPress?: () => void;
   testID?: string;
 }) {
+  const styles = useStyles(makeStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -34,7 +36,8 @@ export function SignalDot({
   );
 }
 
-const styles = StyleSheet.create({
-  dot: { width: 32, alignItems: 'center', justifyContent: 'center' },
-  glyph: { fontSize: 18, color: colors.ink },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    dot: { width: 32, alignItems: 'center', justifyContent: 'center' },
+    glyph: { fontSize: 18, color: c.ink },
+  });

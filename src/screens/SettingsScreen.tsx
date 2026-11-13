@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  View,
 } from 'react-native';
 import { useDb } from '../app/DbContext';
 import { subscribeDataChanged } from '../cards/events';
@@ -14,7 +15,15 @@ import { createApi } from '../sync/api';
 import { clearToken, getToken, setToken } from '../sync/auth';
 import { apiBaseUrl, syncNow } from '../sync/scheduler';
 import { setSyncIdentity } from '../sync/sync';
-import { colors } from '../ui/theme';
+import type { Palette } from '../ui/theme';
+import { useStyles, useThemeMode } from '../ui/theme';
+import type { ThemeMode } from '../ui/theme';
+
+const modes: { key: ThemeMode; label: string }[] = [
+  { key: 'system', label: 'System' },
+  { key: 'light', label: 'Light' },
+  { key: 'dark', label: 'Dark' },
+];
 
 function ago(ms: number): string {
   const s = Math.round((Date.now() - ms) / 1000);
@@ -31,6 +40,8 @@ function ago(ms: number): string {
 }
 
 export function SettingsScreen() {
+  const styles = useStyles(makeStyles);
+  const theme = useThemeMode();
   const db = useDb();
   const [url, setUrl] = useState('');
   const [email, setEmail] = useState('');
@@ -98,6 +109,28 @@ export function SettingsScreen() {
       contentContainerStyle={styles.body}
       keyboardShouldPersistTaps="handled"
     >
+      <Text style={styles.label}>Appearance</Text>
+      <View style={styles.segments} accessibilityRole="radiogroup">
+        {modes.map(m => (
+          <Pressable
+            key={m.key}
+            testID={`settings-theme-${m.key}`}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: theme.mode === m.key }}
+            style={[styles.segment, theme.mode === m.key && styles.segmentOn]}
+            onPress={() => theme.setMode(m.key)}
+          >
+            <Text
+              style={[
+                styles.segmentText,
+                theme.mode === m.key && styles.segmentTextOn,
+              ]}
+            >
+              {m.label}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
       <Text style={styles.label}>Server</Text>
       <TextInput
         testID="settings-url"
@@ -184,31 +217,43 @@ export function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  body: { padding: 16, gap: 8 },
-  label: { fontSize: 13, color: colors.muted, marginTop: 8 },
-  input: {
-    backgroundColor: colors.today,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    fontSize: 16,
-    color: colors.ink,
-  },
-  status: { fontSize: 15, color: colors.muted, marginVertical: 8 },
-  button: {
-    backgroundColor: colors.ink,
-    borderRadius: 8,
-    padding: 12,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  secondaryButton: { padding: 12, alignItems: 'center' },
-  secondaryText: {
-    color: colors.ink,
-    fontSize: 15,
-    textDecorationLine: 'underline',
-  },
-  buttonText: { color: colors.today, fontSize: 16, fontWeight: '600' },
-  error: { color: '#B3261E', marginTop: 12 },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    segments: {
+      flexDirection: 'row',
+      borderRadius: 8,
+      overflow: 'hidden',
+      borderWidth: 1,
+      borderColor: c.divider,
+    },
+    segment: { flex: 1, paddingVertical: 8, alignItems: 'center' },
+    segmentOn: { backgroundColor: c.ink },
+    segmentText: { fontSize: 15, color: c.ink },
+    segmentTextOn: { color: c.today, fontWeight: '600' },
+    body: { padding: 16, gap: 8 },
+    label: { fontSize: 13, color: c.muted, marginTop: 8 },
+    input: {
+      backgroundColor: c.today,
+      borderRadius: 8,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      fontSize: 16,
+      color: c.ink,
+    },
+    status: { fontSize: 15, color: c.muted, marginVertical: 8 },
+    button: {
+      backgroundColor: c.ink,
+      borderRadius: 8,
+      padding: 12,
+      alignItems: 'center',
+      marginTop: 8,
+    },
+    secondaryButton: { padding: 12, alignItems: 'center' },
+    secondaryText: {
+      color: c.ink,
+      fontSize: 15,
+      textDecorationLine: 'underline',
+    },
+    buttonText: { color: c.today, fontSize: 16, fontWeight: '600' },
+    error: { color: c.error, marginTop: 12 },
+  });

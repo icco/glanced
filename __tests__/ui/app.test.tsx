@@ -207,7 +207,7 @@ test('activeTabVisibleInDarkMode', async () => {
       n => typeof n.type === 'string' && typeof n.props.children === 'string',
     )[0];
     const style = RN.StyleSheet.flatten(label.props.style);
-    expect(style.color).toBe('#FAF8F3');
+    expect(style.color).toBe('#EDE6D6');
   } finally {
     spy.mockRestore();
   }

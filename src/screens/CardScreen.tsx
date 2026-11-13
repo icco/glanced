@@ -20,7 +20,8 @@ import { CardView } from '../ui/CardView';
 import { CarryOverSheet } from '../ui/CarryOverSheet';
 import { LineMenu } from '../ui/LineMenu';
 import type { MenuAction } from '../ui/LineMenu';
-import { colors } from '../ui/theme';
+import type { Palette } from '../ui/theme';
+import { useStyles } from '../ui/theme';
 
 interface Props {
   id: string;
@@ -37,6 +38,7 @@ export function CardScreen({
   focusLineId,
   carryoverRequested,
 }: Props) {
+  const styles = useStyles(makeStyles);
   const db = useDb();
   const { kind, date } = parseCardId(id);
   const { card, lines, loaded } = useCardData(db, id);
@@ -172,16 +174,17 @@ export function CardScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  message: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    bottom: 16,
-    backgroundColor: colors.ink,
-    borderRadius: 8,
-    padding: 12,
-  },
-  messageText: { color: colors.today, fontSize: 14 },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    fill: { flex: 1 },
+    message: {
+      position: 'absolute',
+      left: 16,
+      right: 16,
+      bottom: 16,
+      backgroundColor: c.ink,
+      borderRadius: 8,
+      padding: 12,
+    },
+    messageText: { color: c.today, fontSize: 14 },
+  });
