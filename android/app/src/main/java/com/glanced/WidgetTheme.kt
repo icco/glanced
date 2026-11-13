@@ -19,16 +19,16 @@ class WidgetTheme(private val context: Context, mode: String) {
       (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
           Configuration.UI_MODE_NIGHT_YES
 
+  // In system mode the host resolves night-qualified resources, so the widget
+  // follows a dark mode switch without the app running. Before API 31 text
+  // colors can only be baked in at render time, so the background is too.
   fun background(tab: String): Int =
-      when (explicitDark) {
+      when (explicitDark ?: if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) null else systemDark()) {
         null -> autoBackgrounds.getValue(tab)
         true -> darkBackgrounds.getValue(tab)
         false -> lightBackgrounds.getValue(tab)
       }
 
-  // In system mode the host resolves the night-qualified color, so the widget
-  // follows a dark mode switch without the app running. Before API 31 the
-  // color can only be baked in at render time.
   fun text(views: RemoteViews, viewId: Int, role: Role) {
     val dark = explicitDark
     if (dark == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
