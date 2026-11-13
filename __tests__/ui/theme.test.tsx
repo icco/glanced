@@ -38,7 +38,9 @@ test('lightOverrideBeatsPhoneDark', async () => {
 });
 
 test('appearanceSettingSwitchesAndPersists', async () => {
-  const NativeGlanced = jest.requireMock<any>('../../specs/NativeGlanced').default;
+  const NativeGlanced = jest.requireMock<any>(
+    '../../specs/NativeGlanced',
+  ).default;
   const spy = withScheme('light');
   try {
     const db = memoryDb();
@@ -46,11 +48,29 @@ test('appearanceSettingSwitchesAndPersists', async () => {
     await press(r, 'tab-settings');
     NativeGlanced.refreshWidgets.mockClear();
     await press(r, 'settings-theme-dark');
-    const { rows } = await db.execute("SELECT value FROM meta WHERE key = 'theme'");
+    const { rows } = await db.execute(
+      "SELECT value FROM meta WHERE key = 'theme'",
+    );
     expect(rows[0].value).toBe('dark');
     expect(NativeGlanced.refreshWidgets).toHaveBeenCalled();
     await press(r, 'tab-next');
     expect(bg(r, 'card-next')).toBe('#332D1E');
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+test('overrideAppliesToNativeAppearance', async () => {
+  const { Appearance } = require('react-native');
+  const spy = jest
+    .spyOn(Appearance, 'setColorScheme')
+    .mockImplementation(() => {});
+  try {
+    const r = await render(<Root db={memoryDb()} />);
+    expect(spy).toHaveBeenLastCalledWith('unspecified');
+    await press(r, 'tab-settings');
+    await press(r, 'settings-theme-dark');
+    expect(spy).toHaveBeenLastCalledWith('dark');
   } finally {
     spy.mockRestore();
   }

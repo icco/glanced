@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Appearance,
   Linking,
   Pressable,
   StatusBar,
@@ -49,6 +50,9 @@ export function Root({ db }: { db: Db }) {
       })
       .catch(e => console.warn('load theme', e));
   }, [db]);
+  useEffect(() => {
+    Appearance.setColorScheme(mode === 'system' ? 'unspecified' : mode);
+  }, [mode]);
   const control = useMemo(
     () => ({
       mode,
