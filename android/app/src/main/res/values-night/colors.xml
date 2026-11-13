@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="card_today">@color/card_today_dark</color>
+    <color name="card_next">@color/card_next_dark</color>
+    <color name="card_someday">@color/card_someday_dark</color>
+    <color name="ink">@color/ink_dark</color>
+    <color name="ink_muted">@color/ink_muted_dark</color>
+</resources>

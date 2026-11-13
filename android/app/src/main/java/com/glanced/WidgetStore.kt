@@ -85,6 +85,11 @@ object WidgetStore {
     }
   }
 
+  fun themeMode(db: SQLiteDatabase): String =
+      db.rawQuery("SELECT value FROM meta WHERE key = 'theme'", null).use {
+        if (it.moveToFirst()) it.getString(0) else "system"
+      }
+
   fun unfinishedYesterdayCount(db: SQLiteDatabase, today: LocalDate): Int =
       db.rawQuery(
               """
