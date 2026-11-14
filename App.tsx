@@ -18,7 +18,10 @@ import { openDb } from './src/db/native';
 import type { Db } from './src/db/types';
 import { ArchiveScreen } from './src/screens/ArchiveScreen';
 import { CardScreen } from './src/screens/CardScreen';
+import { AboutScreen } from './src/screens/AboutScreen';
+import { HelpScreen } from './src/screens/HelpScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
+import type { SettingsPage } from './src/screens/SettingsScreen';
 import { startSync } from './src/sync/scheduler';
 import { getMeta, setMeta } from './src/db/meta';
 import { refreshWidgets } from './src/db/native';
@@ -83,6 +86,7 @@ function Shell({ db }: { db: Db }) {
   const [tab, setTab] = useState<Tab>('today');
   const [archived, setArchived] = useState<string | null>(null);
   const [link, setLink] = useState<DeepLink | null>(null);
+  const [page, setPage] = useState<SettingsPage | null>(null);
 
   useEffect(() => {
     const open = (url: string | null) => {
@@ -95,9 +99,11 @@ function Shell({ db }: { db: Db }) {
       if (kind === 'today' && date !== todayRef.current) {
         setTab('archive');
         setArchived(parsed.cardId);
+        setPage(null);
       } else {
         setTab(kind);
         setArchived(null);
+        setPage(null);
       }
     };
     Linking.getInitialURL()
@@ -111,11 +117,19 @@ function Shell({ db }: { db: Db }) {
     setTab(t);
     setArchived(null);
     setLink(null);
+    setPage(null);
   };
 
   let body: React.ReactNode;
   if (tab === 'settings') {
-    body = <SettingsScreen />;
+    body =
+      page === 'help' ? (
+        <HelpScreen />
+      ) : page === 'about' ? (
+        <AboutScreen />
+      ) : (
+        <SettingsScreen onOpen={setPage} />
+      );
   } else if (tab === 'archive') {
     body = archived ? (
       <CardScreen
@@ -146,7 +160,15 @@ function Shell({ db }: { db: Db }) {
       <StatusBar barStyle={c.dark ? 'light-content' : 'dark-content'} />
       <SafeAreaView style={[styles.fill, { backgroundColor: c.background }]}>
         <View style={styles.header}>
-          {archived ? (
+          {tab === 'settings' && page ? (
+            <Pressable
+              testID="page-back"
+              onPress={() => setPage(null)}
+              hitSlop={8}
+            >
+              <Text style={styles.headerText}>‹ Settings</Text>
+            </Pressable>
+          ) : archived ? (
             <Pressable
               testID="archive-back"
               onPress={() => setArchived(null)}

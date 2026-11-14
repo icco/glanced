@@ -1,0 +1,119 @@
+import React from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { Signal } from '../cards/model';
+import { LINES_PER_CARD } from '../cards/model';
+import { glyphs, signalLabels } from '../ui/SignalDot';
+import type { Palette } from '../ui/theme';
+import { useStyles } from '../ui/theme';
+
+const signals: Signal[] = ['empty', 'half', 'done', 'delegated', 'migrated'];
+
+type Item = [symbol: string, meaning: string];
+
+const sections: { title: string; items: Item[] }[] = [
+  {
+    title: 'Cards',
+    items: [
+      ['Today', 'A fresh card every day. Past days go to Archive.'],
+      ['Next', 'Things to do soon. One card that stays from day to day.'],
+      ['Someday', 'Things to do eventually. Also stays from day to day.'],
+      ['Archive', 'Past Today cards. Tap one to open it.'],
+    ],
+  },
+  {
+    title: 'Lines',
+    items: [
+      [
+        '1-' + LINES_PER_CARD,
+        `Each card has ${LINES_PER_CARD} lines. A number marks an empty line. Tap it to add a task.`,
+      ],
+      ['Tap', 'Tap a line to edit it. Clear the text to delete it.'],
+      [
+        'Tap a dot',
+        `Cycles ${glyphs.empty} to ${glyphs.half} to ${glyphs.done} and back. Delegated and carried-over dots stay as they are.`,
+      ],
+      [
+        'Long-press',
+        'Opens the line menu: Mark delegated, Move to another card, or Delete.',
+      ],
+    ],
+  },
+  {
+    title: 'Today',
+    items: [
+      [
+        '●●○',
+        'Tap the dots at the top of a Today card to rate the day from 0 to 3. Tap the highest filled dot again to lower it.',
+      ],
+      [
+        'Carry over',
+        `On a new day, the app offers to copy unfinished lines from your last Today card. Untick (☐) any to leave behind. Copied lines get ${glyphs.migrated} on the old card.`,
+      ],
+    ],
+  },
+  {
+    title: 'Buttons',
+    items: [
+      ['⚙', 'Settings: appearance, sync, Help, and About.'],
+      ['‹', 'Goes back to the previous screen.'],
+    ],
+  },
+  {
+    title: 'Widget',
+    items: [
+      ['Tabs', 'Switch between Today, Next, and Someday.'],
+      ['Dot', 'Tap to cycle a line, same as in the app.'],
+      ['Line', 'Tap to open that line in the app.'],
+      ['+', 'Opens the card in the app.'],
+      ['+N more', 'More lines than fit. Open the app to see them.'],
+      ['Carry over N', 'Opens the app to carry over unfinished lines.'],
+    ],
+  },
+];
+
+export function HelpScreen() {
+  const styles = useStyles(makeStyles);
+  const row = ([symbol, meaning]: Item) => (
+    <View key={symbol} style={styles.row}>
+      <Text style={styles.symbol}>{symbol}</Text>
+      <Text style={styles.meaning}>{meaning}</Text>
+    </View>
+  );
+  return (
+    <ScrollView contentContainerStyle={styles.body} testID="help">
+      <Text style={styles.heading}>Line dots</Text>
+      {signals.map(s => row([glyphs[s], signalLabels[s]]))}
+      <Text style={styles.note}>
+        Done and carried-over lines are dimmed. Carried-over lines are also
+        struck through.
+      </Text>
+      {sections.map(s => (
+        <View key={s.title}>
+          <Text style={styles.heading}>{s.title}</Text>
+          {s.items.map(row)}
+        </View>
+      ))}
+    </ScrollView>
+  );
+}
+
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    body: { padding: 16, paddingBottom: 32 },
+    heading: {
+      fontSize: 13,
+      color: c.muted,
+      marginTop: 16,
+      marginBottom: 4,
+    },
+    row: {
+      flexDirection: 'row',
+      paddingVertical: 8,
+      gap: 12,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: c.divider,
+    },
+    symbol: { width: 96, fontSize: 16, color: c.ink, fontWeight: '600' },
+    meaning: { flex: 1, fontSize: 15, color: c.ink },
+    note: { fontSize: 14, color: c.muted, marginTop: 8 },
+  });

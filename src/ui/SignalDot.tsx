@@ -4,12 +4,20 @@ import type { Signal } from '../cards/model';
 import type { Palette } from './theme';
 import { useStyles } from './theme';
 
-const glyphs: Record<Signal, string> = {
+export const glyphs: Record<Signal, string> = {
   empty: '○',
   half: '◐',
   done: '●',
   delegated: '→',
   migrated: '»',
+};
+
+export const signalLabels: Record<Signal, string> = {
+  empty: 'To do',
+  half: 'In progress',
+  done: 'Done',
+  delegated: 'Delegated to someone else',
+  migrated: 'Carried over to a later day',
 };
 
 export function SignalDot({

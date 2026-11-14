@@ -39,7 +39,13 @@ function ago(ms: number): string {
   return `${Math.round(s / 86400)} d ago`;
 }
 
-export function SettingsScreen() {
+export type SettingsPage = 'help' | 'about';
+
+export function SettingsScreen({
+  onOpen,
+}: {
+  onOpen: (page: SettingsPage) => void;
+}) {
   const styles = useStyles(makeStyles);
   const theme = useThemeMode();
   const db = useDb();
@@ -213,6 +219,24 @@ export function SettingsScreen() {
       {error ? (
         <Text style={styles.error}>{`Last error: ${error}`}</Text>
       ) : null}
+      <Text style={styles.label}>Glanced</Text>
+      {(
+        [
+          ['help', 'Help'],
+          ['about', 'About'],
+        ] as const
+      ).map(([page, label]) => (
+        <Pressable
+          key={page}
+          testID={`settings-${page}`}
+          accessibilityRole="button"
+          style={styles.link}
+          onPress={() => onOpen(page)}
+        >
+          <Text style={styles.linkText}>{label}</Text>
+          <Text style={styles.linkText}>›</Text>
+        </Pressable>
+      ))}
     </ScrollView>
   );
 }
@@ -256,4 +280,12 @@ const makeStyles = (c: Palette) =>
     },
     buttonText: { color: c.today, fontSize: 16, fontWeight: '600' },
     error: { color: c.error, marginTop: 12 },
+    link: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingVertical: 12,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: c.divider,
+    },
+    linkText: { fontSize: 16, color: c.ink },
   });
