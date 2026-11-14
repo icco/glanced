@@ -55,10 +55,22 @@ test('noticesMissingAndroidLicense', () => {
   });
 });
 
+test('noticesLinksLicenseWithoutText', () => {
+  const [n] = notices([], {
+    libraries: [{ uniqueId: 'com.parse.bolts:bolts-tasks', licenses: ['h'] }],
+    licenses: {
+      h: { name: 'BSD License', url: 'https://example.com/LICENSE' },
+    },
+  });
+  expect(n.license).toBe('BSD License');
+  expect(n.text).toBe('See https://example.com/LICENSE');
+});
+
 test('allNoticesHaveText', () => {
   const all = allNotices();
   expect(all.some(n => n.name === 'react-native')).toBe(true);
-  for (const n of all.filter(x => !x.name.includes(':'))) {
+  expect(all.some(n => n.name === 'androidx.core:core')).toBe(true);
+  for (const n of all) {
     expect(n.text).toBeTruthy();
   }
 });

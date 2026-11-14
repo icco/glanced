@@ -1,0 +1,8 @@
+{
+  "uniqueId": "com.facebook.react:react-android",
+  "name": "React Native for Android",
+  "website": "https://github.com/facebook/react-native",
+  "licenses": [
+    "MIT-Meta"
+  ]
+}

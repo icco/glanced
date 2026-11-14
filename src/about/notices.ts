@@ -24,7 +24,7 @@ export interface AboutLibraries {
   }[];
   licenses: Record<
     string,
-    { name?: string; spdxId?: string; content?: string }
+    { name?: string; spdxId?: string; content?: string; url?: string }
   >;
 }
 
@@ -41,7 +41,7 @@ export function notices(js: JsNotice[], android: AboutLibraries): Notice[] {
         'Unknown',
       text:
         known
-          .map(l => l.content)
+          .map(l => l.content || (l.url ? `See ${l.url}` : ''))
           .filter(c => c)
           .join('\n\n') || null,
     };

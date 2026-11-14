@@ -1,0 +1,8 @@
+{
+  "uniqueId": "com.facebook.hermes:hermes-android",
+  "name": "Hermes",
+  "website": "https://github.com/facebook/hermes",
+  "licenses": [
+    "MIT-Meta"
+  ]
+}

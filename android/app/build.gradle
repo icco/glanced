@@ -133,6 +133,9 @@ gradle.taskGraph.whenReady { graph ->
 }
 
 aboutLibraries {
+    collect {
+        configPath = file("aboutlibraries")
+    }
     export {
         outputFile = file("../../src/about/licenses-android.json")
         variant = "release"
