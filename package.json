@@ -51,7 +51,7 @@
     "type": "modules",
     "jsSrcsDir": "specs",
     "android": {
-      "javaPackageName": "com.glanced"
+      "javaPackageName": "com.timeclimbers.glanced"
     }
   }
 }

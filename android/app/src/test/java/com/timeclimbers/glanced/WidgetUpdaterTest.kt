@@ -1,4 +1,4 @@
-package com.glanced
+package com.timeclimbers.glanced
 
 import android.content.Context
 import android.view.View

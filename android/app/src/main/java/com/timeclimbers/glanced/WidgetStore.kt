@@ -1,4 +1,4 @@
-package com.glanced
+package com.timeclimbers.glanced
 
 import android.database.sqlite.SQLiteDatabase
 import java.time.LocalDate

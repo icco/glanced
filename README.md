@@ -57,7 +57,7 @@ ANDROID_KEY_ALIAS=op://Private/Glanced Android production signing/key alias
 ANDROID_KEY_PASSWORD=op://Private/Glanced Android production signing/key password
 ```
 
-The package remains `com.glanced`. The initial test-signed APK must be
+The package is `com.timeclimbers.glanced`. The initial test-signed APK must be
 uninstalled before installing a production-signed build, removing local tasks.
 
 ## Data & widget

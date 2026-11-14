@@ -1,4 +1,4 @@
-package com.glanced
+package com.timeclimbers.glanced
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider

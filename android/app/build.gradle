@@ -77,9 +77,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.glanced"
+    namespace "com.timeclimbers.glanced"
     defaultConfig {
-        applicationId "com.glanced"
+        applicationId "com.timeclimbers.glanced"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode((System.getenv("VERSION_CODE") ?: "2").toInteger())
