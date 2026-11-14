@@ -26,8 +26,8 @@ Users should be able to look up what every symbol and button in the app and widg
 ## Design
 
 - Version: `version` from `package.json`. semantic-release bumps it before `assembleRelease`, so the bundle matches the release.
-- JS notices: `license-checker-rseidelsohn --production` (well-known, maintained) over production npm deps, written to `src/about/licenses-js.json` with name, version, license id, and license text.
-- Android notices: AboutLibraries Gradle plugin `com.mikepenz.aboutlibraries.plugin` 15.3.0, `exportLibraryDefinitions` for the release variant, written to `src/about/licenses-android.json`, offline mode so builds never hit the network.
+- JS notices: the packages in Metro's release bundle (from its source map; `--production` alone lists about 530 packages, mostly build tools that never ship), read with `license-checker-rseidelsohn`, falling back to `spdx-license-list` text when a package has no license file. Written to `src/about/licenses-js.json` with name, version, license id, and license text.
+- Android notices: AboutLibraries Gradle plugin `com.mikepenz.aboutlibraries.plugin` 15.3.0, `exportLibraryDefinitions` for the release variant, written to `src/about/licenses-android.json`. The base plugin only runs when that task is invoked, so normal builds are unaffected.
 - Both files are committed and imported by the About screen, merged and sorted by name. An npm script `licenses` regenerates both; CI runs it and fails on `git diff --exit-code`.
 - Help content is static TSX using the same glyph table as `SignalDot`, so the two cannot drift.
 - Tests: Settings rows open Help and About, back returns to Settings, About shows the version, Help lists every `Signal` glyph.
