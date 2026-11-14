@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/icco/glanced/compare/v1.1.0...v1.2.0) (2026-11-14)
+
+### Features
+
+* add dark mode to the app and widget ([#39](https://github.com/icco/glanced/issues/39)) ([ca01f24](https://github.com/icco/glanced/commit/ca01f2496105a4032ce7ffa4ca6fc5a3fa7db355))
+
 ## [1.1.0](https://github.com/icco/glanced/compare/v1.0.2...v1.1.0) (2026-11-12)
 
 ### Features
