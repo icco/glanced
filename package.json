@@ -8,7 +8,8 @@
     "ios": "react-native run-ios",
     "lint": "eslint .",
     "start": "react-native start",
-    "test": "jest"
+    "test": "jest",
+    "licenses:js": "node scripts/licenses.mts"
   },
   "dependencies": {
     "@react-native/new-app-screen": "0.85.2",
@@ -38,9 +39,11 @@
     "eslint": "^8.57.1",
     "eslint-plugin-ft-flow": "^2.0.3",
     "jest": "^30.3.0",
+    "license-checker-rseidelsohn": "^5.0.1",
     "patch-package": "^8.0.1",
     "prettier": "^3.8.3",
     "react-test-renderer": "19.2.5",
+    "spdx-license-list": "^6.12.0",
     "typescript": "^6.0.3"
   },
   "engines": {
