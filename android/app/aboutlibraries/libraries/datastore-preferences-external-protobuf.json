@@ -1,6 +1,0 @@
-{
-  "uniqueId": "androidx.datastore:datastore-preferences-external-protobuf",
-  "licenses": [
-    "BSD-3-Clause-protobuf"
-  ]
-}
