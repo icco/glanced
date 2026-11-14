@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Appearance,
+  BackHandler,
   Linking,
   Pressable,
   StatusBar,
@@ -112,6 +113,17 @@ function Shell({ db }: { db: Db }) {
     const sub = Linking.addEventListener('url', e => open(e.url));
     return () => sub.remove();
   }, []);
+
+  useEffect(() => {
+    if (!page) {
+      return;
+    }
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setPage(null);
+      return true;
+    });
+    return () => sub.remove();
+  }, [page]);
 
   const select = (t: Tab) => {
     setTab(t);
