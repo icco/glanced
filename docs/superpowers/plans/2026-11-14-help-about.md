@@ -60,7 +60,7 @@
 - Test: `__tests__/ui/helpAbout.test.tsx`
 
 - [ ] Test `helpOpensFromSettings`: press `tab-settings`, `settings-help`; text contains every value of `glyphs` and "Long-press"; press `page-back`; `settings-help` present.
-- [ ] Test `aboutShowsVersion`: `settings-about`; text contains `Version ${pkg.version}` and `react-native`; no license text until `notice-react-native` is pressed, then text contains "MIT License".
+- [ ] Test `aboutShowsVersion`: `settings-about`; text contains `Version ${pkg.version}` and `@babel/runtime`; no license text until `notice-@babel/runtime` is pressed, then text contains "Sebastian McKenzie".
 - [ ] Test `gearLeavesSubpage`: open About, press `tab-settings`, `settings-about` present.
 - [ ] Implement; run `npx jest __tests__/ui/helpAbout.test.tsx` and `npm run lint`; commit.
 - [ ] README Usage line about Help and About; commit.
