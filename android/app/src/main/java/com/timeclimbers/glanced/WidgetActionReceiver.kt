@@ -1,4 +1,4 @@
-package com.glanced
+package com.timeclimbers.glanced
 
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -42,9 +42,9 @@ class WidgetActionReceiver : BroadcastReceiver() {
 
   companion object {
     private const val TAG = "GlancedWidget"
-    const val ACTION_TAB = "com.glanced.ACTION_TAB"
-    const val ACTION_CYCLE = "com.glanced.ACTION_CYCLE"
-    const val ACTION_MIDNIGHT = "com.glanced.ACTION_MIDNIGHT"
+    const val ACTION_TAB = "com.timeclimbers.glanced.ACTION_TAB"
+    const val ACTION_CYCLE = "com.timeclimbers.glanced.ACTION_CYCLE"
+    const val ACTION_MIDNIGHT = "com.timeclimbers.glanced.ACTION_MIDNIGHT"
     const val EXTRA_WIDGET_ID = "widget_id"
     const val EXTRA_TAB = "tab"
     const val EXTRA_LINE_ID = "line_id"

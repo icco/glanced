@@ -1,4 +1,4 @@
-package com.glanced
+package com.timeclimbers.glanced
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

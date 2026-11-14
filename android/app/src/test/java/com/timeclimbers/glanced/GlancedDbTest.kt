@@ -1,4 +1,4 @@
-package com.glanced
+package com.timeclimbers.glanced
 
 import androidx.test.core.app.ApplicationProvider
 import org.json.JSONArray

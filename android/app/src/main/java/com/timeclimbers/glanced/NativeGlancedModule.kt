@@ -1,4 +1,4 @@
-package com.glanced
+package com.timeclimbers.glanced
 
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
