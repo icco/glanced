@@ -2,7 +2,8 @@ import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Line } from '../cards/model';
 import { SignalDot } from './SignalDot';
-import { colors } from './theme';
+import type { Palette } from './theme';
+import { useStyles } from './theme';
 
 interface Props {
   number: number;
@@ -21,6 +22,7 @@ export function LineRow({
   onMenu,
   onSave,
 }: Props) {
+  const styles = useStyles(makeStyles);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const saved = useRef(false);
@@ -104,19 +106,20 @@ export function LineRow({
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 40,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#C8C2B4',
-  },
-  highlight: { backgroundColor: 'rgba(0,0,0,0.06)' },
-  number: { width: 32, textAlign: 'center', color: colors.muted, fontSize: 12 },
-  textBox: { flex: 1, minHeight: 40, justifyContent: 'center' },
-  text: { fontSize: 16, color: colors.ink },
-  muted: { color: colors.muted },
-  struck: { textDecorationLine: 'line-through' },
-  input: { flex: 1, fontSize: 16, color: colors.ink, paddingVertical: 6 },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      minHeight: 40,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: c.divider,
+    },
+    highlight: { backgroundColor: c.highlight },
+    number: { width: 32, textAlign: 'center', color: c.muted, fontSize: 12 },
+    textBox: { flex: 1, minHeight: 40, justifyContent: 'center' },
+    text: { fontSize: 16, color: c.ink },
+    muted: { color: c.muted },
+    struck: { textDecorationLine: 'line-through' },
+    input: { flex: 1, fontSize: 16, color: c.ink, paddingVertical: 6 },
+  });

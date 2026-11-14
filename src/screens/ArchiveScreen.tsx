@@ -6,7 +6,8 @@ import { subscribeDataChanged } from '../cards/events';
 import { listArchive } from '../cards/repo';
 import type { ArchiveRow } from '../cards/repo';
 import { CardSignalDots } from '../ui/CardSignalDots';
-import { colors } from '../ui/theme';
+import type { Palette } from '../ui/theme';
+import { useStyles } from '../ui/theme';
 
 export function ArchiveScreen({
   today,
@@ -15,6 +16,7 @@ export function ArchiveScreen({
   today: string;
   onOpen: (cardId: string) => void;
 }) {
+  const styles = useStyles(makeStyles);
   const db = useDb();
   const [rows, setRows] = useState<ArchiveRow[]>([]);
 
@@ -57,23 +59,24 @@ export function ArchiveScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  empty: {
-    padding: 24,
-    color: colors.muted,
-    fontSize: 16,
-    textAlign: 'center',
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: colors.today,
-    marginHorizontal: 12,
-    marginTop: 8,
-    padding: 16,
-    borderRadius: 12,
-  },
-  date: { fontSize: 16, color: colors.ink },
-  count: { fontSize: 13, color: colors.muted, marginTop: 2 },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    empty: {
+      padding: 24,
+      color: c.muted,
+      fontSize: 16,
+      textAlign: 'center',
+    },
+    row: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      backgroundColor: c.today,
+      marginHorizontal: 12,
+      marginTop: 8,
+      padding: 16,
+      borderRadius: 12,
+    },
+    date: { fontSize: 16, color: c.ink },
+    count: { fontSize: 13, color: c.muted, marginTop: 2 },
+  });

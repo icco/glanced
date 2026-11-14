@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Appearance,
   Linking,
   Pressable,
   StatusBar,
   StyleSheet,
   Text,
   View,
-  useColorScheme,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { DbProvider } from './src/app/DbContext';
@@ -20,7 +20,16 @@ import { ArchiveScreen } from './src/screens/ArchiveScreen';
 import { CardScreen } from './src/screens/CardScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { startSync } from './src/sync/scheduler';
-import { colors } from './src/ui/theme';
+import { getMeta, setMeta } from './src/db/meta';
+import { refreshWidgets } from './src/db/native';
+import {
+  ThemeModeProvider,
+  ThemeProvider,
+  isThemeMode,
+  useStyles,
+  useTheme,
+} from './src/ui/theme';
+import type { Palette, ThemeMode } from './src/ui/theme';
 
 type Tab = 'today' | 'next' | 'someday' | 'archive' | 'settings';
 const tabs: { key: Tab; label: string }[] = [
@@ -31,7 +40,43 @@ const tabs: { key: Tab; label: string }[] = [
 ];
 
 export function Root({ db }: { db: Db }) {
-  const dark = useColorScheme() === 'dark';
+  const [mode, setModeState] = useState<ThemeMode>('system');
+  useEffect(() => {
+    getMeta(db, 'theme')
+      .then(v => {
+        if (isThemeMode(v)) {
+          setModeState(v);
+        }
+      })
+      .catch(e => console.warn('load theme', e));
+  }, [db]);
+  useEffect(() => {
+    Appearance.setColorScheme(mode === 'system' ? 'unspecified' : mode);
+  }, [mode]);
+  const control = useMemo(
+    () => ({
+      mode,
+      setMode: (next: ThemeMode) => {
+        setModeState(next);
+        setMeta(db, 'theme', next)
+          .then(refreshWidgets)
+          .catch(e => console.warn('save theme', e));
+      },
+    }),
+    [db, mode],
+  );
+  return (
+    <ThemeModeProvider value={control}>
+      <ThemeProvider mode={mode}>
+        <Shell db={db} />
+      </ThemeProvider>
+    </ThemeModeProvider>
+  );
+}
+
+function Shell({ db }: { db: Db }) {
+  const c = useTheme();
+  const styles = useStyles(makeStyles);
   const today = useToday();
   const todayRef = useRef(today);
   todayRef.current = today;
@@ -98,17 +143,8 @@ export function Root({ db }: { db: Db }) {
 
   return (
     <DbProvider db={db}>
-      <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
-      <SafeAreaView
-        style={[
-          styles.fill,
-          {
-            backgroundColor: dark
-              ? colors.darkBackground
-              : colors.lightBackground,
-          },
-        ]}
-      >
+      <StatusBar barStyle={c.dark ? 'light-content' : 'dark-content'} />
+      <SafeAreaView style={[styles.fill, { backgroundColor: c.background }]}>
         <View style={styles.header}>
           {archived ? (
             <Pressable
@@ -116,21 +152,17 @@ export function Root({ db }: { db: Db }) {
               onPress={() => setArchived(null)}
               hitSlop={8}
             >
-              <Text style={[styles.headerText, dark && styles.light]}>
-                ‹ Archive
-              </Text>
+              <Text style={styles.headerText}>‹ Archive</Text>
             </Pressable>
           ) : (
-            <Text style={[styles.headerText, dark && styles.light]}>
-              Glanced
-            </Text>
+            <Text style={styles.headerText}>Glanced</Text>
           )}
           <Pressable
             testID="tab-settings"
             onPress={() => select('settings')}
             hitSlop={8}
           >
-            <Text style={[styles.gear, dark && styles.light]}>⚙</Text>
+            <Text style={styles.gear}>⚙</Text>
           </Pressable>
         </View>
         <View style={styles.fill}>{body}</View>
@@ -142,13 +174,7 @@ export function Root({ db }: { db: Db }) {
               style={styles.tab}
               onPress={() => select(t.key)}
             >
-              <Text
-                style={[
-                  styles.tabText,
-                  tab === t.key &&
-                    (dark ? styles.tabActiveDark : styles.tabActive),
-                ]}
-              >
+              <Text style={[styles.tabText, tab === t.key && styles.tabActive]}>
                 {t.label}
               </Text>
             </Pressable>
@@ -169,27 +195,26 @@ function App() {
   );
 }
 
-const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  headerText: { fontSize: 18, fontWeight: '600', color: colors.ink },
-  gear: { fontSize: 22, color: colors.ink },
-  light: { color: colors.today },
-  tabs: {
-    flexDirection: 'row',
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.muted,
-  },
-  tab: { flex: 1, alignItems: 'center', paddingVertical: 12 },
-  tabText: { fontSize: 14, color: colors.muted },
-  tabActive: { color: colors.ink, fontWeight: '700' },
-  tabActiveDark: { color: colors.today, fontWeight: '700' },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    fill: { flex: 1 },
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+    },
+    headerText: { fontSize: 18, fontWeight: '600', color: c.ink },
+    gear: { fontSize: 22, color: c.ink },
+    tabs: {
+      flexDirection: 'row',
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: c.muted,
+    },
+    tab: { flex: 1, alignItems: 'center', paddingVertical: 12 },
+    tabText: { fontSize: 14, color: c.muted },
+    tabActive: { color: c.ink, fontWeight: '700' },
+  });
 
 export default App;

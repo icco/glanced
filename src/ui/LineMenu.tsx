@@ -2,12 +2,11 @@ import React from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { cardId } from '../cards/model';
 import type { Kind, Line } from '../cards/model';
-import { colors } from './theme';
+import type { Palette } from './theme';
+import { useStyles } from './theme';
 
 export type MenuAction =
-  | { type: 'delegated' }
-  | { type: 'delete' }
-  | { type: 'move'; kind: Kind };
+  { type: 'delegated' } | { type: 'delete' } | { type: 'move'; kind: Kind };
 
 const kindLabels: Record<Kind, string> = {
   today: 'Today',
@@ -28,6 +27,7 @@ export function LineMenu({
   onAction: (line: Line, action: MenuAction) => void;
   onClose: () => void;
 }) {
+  const styles = useStyles(makeStyles);
   if (!line) {
     return null;
   }
@@ -71,20 +71,21 @@ export function LineMenu({
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.35)',
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    backgroundColor: colors.today,
-    padding: 16,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-  },
-  title: { fontSize: 14, color: colors.muted, marginBottom: 8 },
-  item: { paddingVertical: 12 },
-  label: { fontSize: 16, color: colors.ink },
-  cancel: { color: colors.muted },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.35)',
+      justifyContent: 'flex-end',
+    },
+    sheet: {
+      backgroundColor: c.today,
+      padding: 16,
+      borderTopLeftRadius: 16,
+      borderTopRightRadius: 16,
+    },
+    title: { fontSize: 14, color: c.muted, marginBottom: 8 },
+    item: { paddingVertical: 12 },
+    label: { fontSize: 16, color: c.ink },
+    cancel: { color: c.muted },
+  });

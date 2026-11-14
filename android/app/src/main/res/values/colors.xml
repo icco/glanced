@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="card_today">#FFFAF8F3</color>
-    <color name="card_next">#FFF3E9C9</color>
-    <color name="card_someday">#FFD9C4A0</color>
-    <color name="ink">#FF2B2B2B</color>
-    <color name="ink_muted">#FF8A8A8A</color>
+    <color name="card_today_light">#FFFAF8F3</color>
+    <color name="card_next_light">#FFF3E9C9</color>
+    <color name="card_someday_light">#FFD9C4A0</color>
+    <color name="ink_light">#FF2B2B2B</color>
+    <color name="ink_muted_light">#FF4C4640</color>
+    <color name="card_today_dark">#FF2A2722</color>
+    <color name="card_next_dark">#FF332D1E</color>
+    <color name="card_someday_dark">#FF3A3022</color>
+    <color name="ink_dark">#FFEDE6D6</color>
+    <color name="ink_muted_dark">#FFBBB3A5</color>
+    <color name="card_today">@color/card_today_light</color>
+    <color name="card_next">@color/card_next_light</color>
+    <color name="card_someday">@color/card_someday_light</color>
+    <color name="ink">@color/ink_light</color>
+    <color name="ink_muted">@color/ink_muted_light</color>
 </resources>

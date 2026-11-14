@@ -19,7 +19,6 @@ object WidgetUpdater {
   private val dotIds = (0 until ROWS).map { id("dot_$it") }
   private val textIds = (0 until ROWS).map { id("text_$it") }
   private val glyphs = mapOf("empty" to "○", "half" to "◐", "done" to "●", "delegated" to "→", "migrated" to "»")
-  private val cardBackgrounds = mapOf("today" to R.drawable.widget_bg_today, "next" to R.drawable.widget_bg_next, "someday" to R.drawable.widget_bg_someday)
 
   private fun id(name: String): Int = R.id::class.java.getField(name).getInt(null)
 
@@ -40,10 +39,13 @@ object WidgetUpdater {
     val cardId = cardIdFor(tab, today)
     val lines = WidgetStore.lines(db, cardId)
     val views = RemoteViews(context.packageName, R.layout.widget_card)
+    val theme = WidgetTheme(context, WidgetStore.themeMode(db))
+    for (id in listOf(R.id.card_signal, R.id.add, R.id.carry_over) + dotIds) theme.text(views, id, WidgetTheme.Role.INK)
+    for (id in listOf(R.id.card_date, R.id.card_empty, R.id.more)) theme.text(views, id, WidgetTheme.Role.MUTED)
 
-    views.setInt(R.id.widget_root, "setBackgroundResource", cardBackgrounds.getValue(tab))
+    views.setInt(R.id.widget_root, "setBackgroundResource", theme.background(tab))
     tabs.forEachIndexed { i, t ->
-      views.setTextColor(tabIds[i], context.getColor(if (t == tab) R.color.ink else R.color.ink_muted))
+      theme.text(views, tabIds[i], if (t == tab) WidgetTheme.Role.INK else WidgetTheme.Role.MUTED)
       views.setOnClickPendingIntent(tabIds[i], WidgetActionReceiver.tabIntent(context, widgetId, t))
     }
 
@@ -72,7 +74,7 @@ object WidgetUpdater {
       views.setTextViewText(dotIds[i], glyphs[line.signal] ?: "○")
       views.setTextViewText(textIds[i], line.text)
       val muted = line.signal == "done" || line.signal == "migrated"
-      views.setTextColor(textIds[i], if (muted) context.getColor(R.color.ink_muted) else context.getColor(R.color.ink))
+      theme.text(views, textIds[i], if (muted) WidgetTheme.Role.MUTED else WidgetTheme.Role.INK)
       views.setOnClickPendingIntent(dotIds[i], WidgetActionReceiver.cycleIntent(context, widgetId, i, line.id))
       views.setOnClickPendingIntent(textIds[i], openIntent(context, widgetId, 30 + i, cardId, mapOf("line" to line.id)))
     }

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors } from './theme';
+import type { Palette } from './theme';
+import { useStyles } from './theme';
 
 export function CardSignalDots({
   value,
@@ -9,6 +10,7 @@ export function CardSignalDots({
   value: number;
   onChange?: (n: 0 | 1 | 2 | 3) => void;
 }) {
+  const styles = useStyles(makeStyles);
   return (
     <View style={styles.row}>
       {[1, 2, 3].map(n => (
@@ -26,7 +28,8 @@ export function CardSignalDots({
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 4 },
-  dot: { fontSize: 14, color: colors.ink },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    row: { flexDirection: 'row', gap: 4 },
+    dot: { fontSize: 14, color: c.ink },
+  });

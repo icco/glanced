@@ -4,7 +4,8 @@ import { LINES_PER_CARD } from '../cards/model';
 import type { Kind, Line } from '../cards/model';
 import { CardSignalDots } from './CardSignalDots';
 import { LineRow } from './LineRow';
-import { cardColor, colors } from './theme';
+import type { Palette } from './theme';
+import { useStyles, useTheme } from './theme';
 
 interface Props {
   kind: Kind;
@@ -20,6 +21,8 @@ interface Props {
 }
 
 export function CardView(p: Props) {
+  const styles = useStyles(makeStyles);
+  const c = useTheme();
   const byPosition = new Map<number, Line>();
   const overflow: Line[] = [];
   for (const l of p.lines) {
@@ -42,7 +45,7 @@ export function CardView(p: Props) {
   );
   return (
     <View
-      style={[styles.card, { backgroundColor: cardColor(p.kind) }]}
+      style={[styles.card, { backgroundColor: c[p.kind] }]}
       testID={`card-${p.kind}`}
     >
       <View style={styles.header}>
@@ -68,15 +71,16 @@ export function CardView(p: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: { borderRadius: 16, padding: 16, margin: 12, aspectRatio: undefined },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 8,
-  },
-  title: { fontSize: 22, fontWeight: '600', color: colors.ink },
-  subtitle: { fontSize: 14, color: colors.muted, marginTop: 2 },
-  overflow: { marginTop: 8, borderTopWidth: 1, borderTopColor: colors.muted },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    card: { borderRadius: 16, padding: 16, margin: 12, aspectRatio: undefined },
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      marginBottom: 8,
+    },
+    title: { fontSize: 22, fontWeight: '600', color: c.ink },
+    subtitle: { fontSize: 14, color: c.muted, marginTop: 2 },
+    overflow: { marginTop: 8, borderTopWidth: 1, borderTopColor: c.muted },
+  });
