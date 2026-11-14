@@ -74,3 +74,12 @@ test('allNoticesHaveText', () => {
     expect(n.text).toBeTruthy();
   }
 });
+
+test('bsdOverrideOnlyCoversProtobuf', () => {
+  const bsd = allNotices().filter(n => n.license === 'BSD-3-Clause');
+  expect(bsd.map(n => n.name)).toEqual([
+    'androidx.datastore:datastore-preferences-external-protobuf',
+  ]);
+  expect(bsd[0].text).toContain('Copyright 2008 Google Inc.');
+  expect(bsd[0].text).not.toContain('<<var');
+});
