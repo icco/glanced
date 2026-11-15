@@ -1,3 +1,17 @@
+## [2.0.0](https://github.com/icco/glanced/compare/v1.2.0...v2.0.0) (2026-11-15)
+
+### ⚠ BREAKING CHANGES
+
+* **build:** rename package to com.timeclimbers.glanced (#40)
+
+### Features
+
+* add help and about screens ([#41](https://github.com/icco/glanced/issues/41)) ([4a80763](https://github.com/icco/glanced/commit/4a80763e39123f214434c7dde0048ee9d73e3479))
+
+### Miscellaneous Chores
+
+* **build:** rename package to com.timeclimbers.glanced ([#40](https://github.com/icco/glanced/issues/40)) ([f34f668](https://github.com/icco/glanced/commit/f34f668aab02af27dfd58899b38a8a2ec2745526))
+
 ## [1.2.0](https://github.com/icco/glanced/compare/v1.1.0...v1.2.0) (2026-11-14)
 
 ### Features
