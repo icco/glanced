@@ -1,6 +1,7 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
+apply plugin: "com.mikepenz.aboutlibraries.plugin"
 
 /**
  * This is the configuration block to customize your React Native Android app.
@@ -128,6 +129,16 @@ gradle.taskGraph.whenReady { graph ->
         if (!file(System.getenv('ANDROID_KEYSTORE_PATH')).isFile()) {
             throw new GradleException("ANDROID_KEYSTORE_PATH must point to an existing keystore")
         }
+    }
+}
+
+aboutLibraries {
+    collect.configPath = file("aboutlibraries")
+    export {
+        outputFile = file("../../src/about/licenses-android.json")
+        variant = "release"
+        prettyPrint = true
+        excludeFields.addAll("Library.description", "developers", "funding", "organization", "scm")
     }
 }
 
