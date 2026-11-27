@@ -77,4 +77,4 @@ Create an upload keystore and enable [Play App Signing](https://support.google.c
 
 ## iOS
 
-This MVP targets **Google Play** (Android). `ios/` holds the React Native template project (`GlancedInit`), with no widget, and CI never builds it. An App Store build would need a macOS/Xcode workflow.
+This MVP targets **Google Play** (Android). `ios/` holds the React Native template project (`GlancedInit`), with no widget, and CI never builds it. An App Store build would need an iOS implementation of the required `NativeGlanced` database TurboModule as well as a macOS/Xcode workflow.
