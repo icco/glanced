@@ -13,7 +13,11 @@ import { useDb } from '../app/DbContext';
 import { uuidv7 } from '../cards/uuid';
 import { byTime, formatTime, timeOfDay } from '../reminders/model';
 import type { Reminder } from '../reminders/model';
-import { ensurePermission, syncReminders } from '../reminders/notify';
+import {
+  ensurePermission,
+  hasPermission,
+  syncReminders,
+} from '../reminders/notify';
 import { loadReminders, saveReminders } from '../reminders/store';
 import type { Palette } from './theme';
 import { useStyles, useTheme } from './theme';
@@ -44,7 +48,14 @@ export function Reminders() {
     setError(e instanceof Error ? e.message : String(e));
 
   useEffect(() => {
-    loadReminders(db).then(setReminders).catch(fail);
+    loadReminders(db)
+      .then(async loaded => {
+        setReminders(loaded);
+        if (loaded.some(r => r.enabled)) {
+          setBlocked(!(await hasPermission()));
+        }
+      })
+      .catch(fail);
   }, [db]);
 
   const apply = async (next: Reminder[], needsPermission: boolean) => {

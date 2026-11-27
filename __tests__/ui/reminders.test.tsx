@@ -120,3 +120,15 @@ test('tappedReminderOpensToday', async () => {
   expect(hasTestId(r, 'card-today')).toBe(true);
   expect(n.clearLastNotificationResponse).toHaveBeenCalled();
 });
+
+test('deniedPermissionShownWhenSettingsReopen', async () => {
+  const db = memoryDb();
+  await saveReminders(db, [write]);
+  const r = await render(<Root db={db} />);
+  n.getPermissionsAsync.mockResolvedValueOnce({
+    granted: false,
+    canAskAgain: false,
+  } as any);
+  await press(r, 'tab-settings');
+  expect(hasTestId(r, 'reminder-open-settings')).toBe(true);
+});
