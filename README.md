@@ -16,7 +16,7 @@ React Native Android app and home screen widget for Analog-style task cards: a f
 ## Requirements
 
 - Node.js **26** (satisfies [React Native 0.85 engines](https://www.npmjs.com/package/react-native))
-- pnpm **12.4.2**, pinned by `packageManager` in `package.json`; `corepack enable` picks it up
+- pnpm **12.4.2**, pinned by `packageManager` in `package.json`; Node 25+ no longer bundles Corepack, so run `npm install -g corepack && corepack enable`
 - **JDK 21** (Temurin recommended) and Android SDK (Android Studio) for local Android builds
 - **Gradle 9.3.1** + **Kotlin 2.1.20**, the versions React Native 0.85 and Expo SDK 56 are released against. Expo's Gradle plugin is built with Kotlin 2.1.20 and does not compile on Gradle 9.5, which bundles Kotlin 2.3.
 - **ESLint 8** (pinned): `@react-native/eslint-config@0.85`'s Flow plugin is not compatible with ESLint 9 yet
@@ -26,6 +26,7 @@ React Native Android app and home screen widget for Analog-style task cards: a f
 `patches/` upgrades Foojay's toolchain resolver in `@react-native/gradle-plugin` to **1.0.0**. The upstream **0.5.0** resolver references `JvmVendorSpec.IBM_SEMERU`, removed in Gradle 9, and fails before Android configuration on a fresh installation. Remove the patch once a React Native release ships the newer resolver.
 
 ```bash
+npm install -g corepack
 corepack enable
 pnpm install
 pnpm start
