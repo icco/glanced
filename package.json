@@ -60,5 +60,6 @@
     "android": {
       "javaPackageName": "com.timeclimbers.glanced"
     }
-  }
+  },
+  "packageManager": "pnpm@12.4.2"
 }
