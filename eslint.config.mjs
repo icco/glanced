@@ -11,7 +11,7 @@ const testFiles = [
   '**/jest.config.js',
 ];
 
-const typeCheckedConfigs = tseslint.configs.recommendedTypeChecked.map((c) => ({
+const typeCheckedConfigs = tseslint.configs.recommendedTypeChecked.map(c => ({
   ...c,
   files: ['**/*.ts', '**/*.tsx'],
 }));
@@ -35,14 +35,6 @@ export default tseslint.config(
   {
     files: ['**/*.{tsx,jsx}'],
     ...eslintReact.configs['recommended-typescript'],
-    plugins: {
-      ...eslintReact.configs['recommended-typescript'].plugins,
-      'react-hooks': reactHooks,
-    },
-    rules: {
-      ...eslintReact.configs['recommended-typescript'].rules,
-      ...reactHooks.configs.recommended.rules,
-    },
     languageOptions: {
       parserOptions: {
         ecmaFeatures: {
@@ -50,6 +42,11 @@ export default tseslint.config(
         },
       },
     },
+  },
+  {
+    files: ['**/*.{js,jsx,ts,tsx}'],
+    plugins: { 'react-hooks': reactHooks },
+    rules: reactHooks.configs.recommended.rules,
   },
   {
     files: testFiles,
