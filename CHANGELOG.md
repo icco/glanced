@@ -1,3 +1,9 @@
+## [2.1.0](https://github.com/icco/glanced/compare/v2.0.0...v2.1.0) (2026-11-27)
+
+### Features
+
+* add daily reminder notifications ([#42](https://github.com/icco/glanced/issues/42)) ([4d1b5da](https://github.com/icco/glanced/commit/4d1b5da4b89cbac55aa9e3f356322fe257175812))
+
 ## [2.0.0](https://github.com/icco/glanced/compare/v1.2.0...v2.0.0) (2026-11-15)
 
 ### ⚠ BREAKING CHANGES
