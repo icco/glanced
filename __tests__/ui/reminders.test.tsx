@@ -25,7 +25,13 @@ const write = {
   enabled: true,
 };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  n.getPermissionsAsync.mockResolvedValue({
+    granted: true,
+    canAskAgain: true,
+  } as any);
+});
 afterEach(cleanup);
 
 test('addReminderSchedulesDailyNotification', async () => {
@@ -52,7 +58,7 @@ test('addReminderSchedulesDailyNotification', async () => {
   ]);
   expect(n.scheduleNotificationAsync).toHaveBeenCalledWith({
     identifier: `reminder:${saved[0].id}`,
-    content: { title: 'Write a post' },
+    content: { title: 'Write a post', data: { zone: expect.any(String) } },
     trigger: { type: 'daily', hour: 7, minute: 45, channelId: 'reminders' },
   });
   expect(allText(r)).toContain('Write a post');
@@ -85,7 +91,7 @@ test('switchOffAndDeleteStopNotifications', async () => {
 });
 
 test('deniedPermissionOffersSystemSettings', async () => {
-  n.getPermissionsAsync.mockResolvedValueOnce({
+  n.getPermissionsAsync.mockResolvedValue({
     granted: false,
     canAskAgain: false,
   } as any);

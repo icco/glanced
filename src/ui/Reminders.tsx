@@ -38,7 +38,7 @@ export function Reminders() {
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [label, setLabel] = useState('');
   const [time, setTime] = useState({ hour: 9, minute: 0 });
-  const [blocked, setBlocked] = useState(false);
+  const [granted, setGranted] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fail = (e: unknown) =>
@@ -48,9 +48,7 @@ export function Reminders() {
     loadReminders(db)
       .then(async loaded => {
         setReminders(loaded);
-        if (loaded.some(r => r.enabled)) {
-          setBlocked(!(await hasPermission()));
-        }
+        setGranted(await hasPermission());
       })
       .catch(fail);
   }, [db]);
@@ -58,9 +56,7 @@ export function Reminders() {
   useEffect(() => {
     const sub = AppState.addEventListener('change', state => {
       if (state === 'active') {
-        hasPermission()
-          .then(granted => setBlocked(was => was && !granted))
-          .catch(fail);
+        hasPermission().then(setGranted).catch(fail);
       }
     });
     return () => sub.remove();
@@ -83,10 +79,11 @@ export function Reminders() {
       const done = await changeReminders(store, change, needsPermission);
       setReminders(done.reminders);
       if (done.granted !== undefined) {
-        setBlocked(!done.granted);
+        setGranted(done.granted);
       }
     } catch (e) {
       fail(e);
+      loadReminders(db).then(setReminders).catch(fail);
     }
   };
 
@@ -180,7 +177,7 @@ export function Reminders() {
           <Text style={styles.addText}>Add</Text>
         </Pressable>
       </View>
-      {blocked ? (
+      {!granted && reminders.some(r => r.enabled) ? (
         <Pressable
           testID="reminder-open-settings"
           accessibilityRole="link"
