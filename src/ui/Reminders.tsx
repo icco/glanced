@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AppState,
   Linking,
   Pressable,
   StyleSheet,
@@ -11,13 +12,9 @@ import {
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useDb } from '../app/DbContext';
 import { uuidv7 } from '../cards/uuid';
-import { byTime, formatTime, timeOfDay } from '../reminders/model';
+import { formatTime, timeOfDay } from '../reminders/model';
 import type { Reminder } from '../reminders/model';
-import {
-  ensurePermission,
-  hasPermission,
-  syncReminders,
-} from '../reminders/notify';
+import { changeReminders, hasPermission } from '../reminders/notify';
 import { loadReminders, saveReminders } from '../reminders/store';
 import type { Palette } from './theme';
 import { useStyles, useTheme } from './theme';
@@ -58,16 +55,36 @@ export function Reminders() {
       .catch(fail);
   }, [db]);
 
-  const apply = async (next: Reminder[], needsPermission: boolean) => {
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'active') {
+        hasPermission()
+          .then(granted => setBlocked(was => was && !granted))
+          .catch(fail);
+      }
+    });
+    return () => sub.remove();
+  }, []);
+
+  const store = useMemo(
+    () => ({
+      load: () => loadReminders(db),
+      save: (next: Reminder[]) => saveReminders(db, next),
+    }),
+    [db],
+  );
+
+  const apply = async (
+    change: (list: Reminder[]) => Reminder[],
+    needsPermission: boolean,
+  ) => {
     setError(null);
     try {
-      const sorted = [...next].sort(byTime);
-      await saveReminders(db, sorted);
-      setReminders(sorted);
-      if (needsPermission) {
-        setBlocked(!(await ensurePermission()));
+      const done = await changeReminders(store, change, needsPermission);
+      setReminders(done.reminders);
+      if (done.granted !== undefined) {
+        setBlocked(!done.granted);
       }
-      await syncReminders(sorted);
     } catch (e) {
       fail(e);
     }
@@ -75,7 +92,7 @@ export function Reminders() {
 
   const update = (id: string, patch: Partial<Reminder>) =>
     apply(
-      reminders.map(r => (r.id === id ? { ...r, ...patch } : r)),
+      list => list.map(r => (r.id === id ? { ...r, ...patch } : r)),
       patch.enabled === true,
     );
 
@@ -85,10 +102,8 @@ export function Reminders() {
       return;
     }
     setLabel('');
-    await apply(
-      [...reminders, { id: uuidv7(), label: text, ...time, enabled: true }],
-      true,
-    );
+    const added = { id: uuidv7(), label: text, ...time, enabled: true };
+    await apply(list => [...list, added], true);
   };
 
   return (
@@ -123,10 +138,7 @@ export function Reminders() {
             accessibilityLabel={`Delete ${r.label}`}
             hitSlop={8}
             onPress={() =>
-              apply(
-                reminders.filter(x => x.id !== r.id),
-                false,
-              )
+              apply(list => list.filter(x => x.id !== r.id), false)
             }
           >
             <Text style={styles.remove}>✕</Text>

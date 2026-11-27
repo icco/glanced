@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AppState,
   Appearance,
   BackHandler,
   Linking,
@@ -246,9 +247,17 @@ function App() {
   useEffect(() => startSync(db), [db]);
   useEffect(() => {
     showRemindersInForeground();
-    loadReminders(db)
-      .then(syncReminders)
-      .catch(e => console.warn('schedule reminders', e));
+    const sync = () =>
+      syncReminders(() => loadReminders(db)).catch(e =>
+        console.warn('schedule reminders', e),
+      );
+    sync();
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'active') {
+        sync();
+      }
+    });
+    return () => sub.remove();
   }, [db]);
   return (
     <SafeAreaProvider>
