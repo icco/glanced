@@ -51,7 +51,7 @@
     "typescript": "^6.0.3"
   },
   "engines": {
-    "node": ">=25.0.0"
+    "node": "^26.0.0"
   },
   "codegenConfig": {
     "name": "NativeGlancedSpec",
@@ -60,5 +60,6 @@
     "android": {
       "javaPackageName": "com.timeclimbers.glanced"
     }
-  }
+  },
+  "packageManager": "pnpm@12.4.2"
 }
