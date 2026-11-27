@@ -23,13 +23,13 @@ export function useCardData(db: Db, cardId: string) {
 
   useEffect(() => {
     setLoaded(false);
-    reload();
+    void reload();
     const off = subscribeDataChanged(() => {
-      reload();
+      void reload();
     });
     const sub = AppState.addEventListener('change', s => {
       if (s === 'active') {
-        reload();
+        void reload();
       }
     });
     return () => {

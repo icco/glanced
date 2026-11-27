@@ -112,7 +112,9 @@ test('collisionMovesNewerToFreeSlot', async () => {
   const { rows } = await db.execute(
     "SELECT payload FROM outbox WHERE entity_id = 'r1'",
   );
-  expect(JSON.parse(rows[0].payload as string).position).toBe(1);
+  expect(
+    (JSON.parse(rows[0].payload as string) as { position: number }).position,
+  ).toBe(1);
 });
 
 test('collisionOnFullCardOverflows', async () => {

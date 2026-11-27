@@ -113,8 +113,10 @@ export function Reminders() {
             accessibilityLabel={`Change time, ${formatTime(r.hour, r.minute)}`}
             style={styles.time}
             onPress={() =>
-              pickTime(r.hour, r.minute, (hour, minute) =>
-                update(r.id, { hour, minute }),
+              pickTime(
+                r.hour,
+                r.minute,
+                (hour, minute) => void update(r.id, { hour, minute }),
               )
             }
           >
@@ -125,7 +127,7 @@ export function Reminders() {
             testID={`reminder-enabled-${r.id}`}
             accessibilityLabel={`${r.label} on`}
             value={r.enabled}
-            onValueChange={enabled => update(r.id, { enabled })}
+            onValueChange={enabled => void update(r.id, { enabled })}
             trackColor={{ false: c.divider, true: c.muted }}
             thumbColor={c.ink}
           />
@@ -135,7 +137,7 @@ export function Reminders() {
             accessibilityLabel={`Delete ${r.label}`}
             hitSlop={8}
             onPress={() =>
-              apply(list => list.filter(x => x.id !== r.id), false)
+              void apply(list => list.filter(x => x.id !== r.id), false)
             }
           >
             <Text style={styles.remove}>✕</Text>
@@ -165,14 +167,14 @@ export function Reminders() {
           onChangeText={setLabel}
           placeholder="Remind me to..."
           placeholderTextColor={c.muted}
-          onSubmitEditing={add}
+          onSubmitEditing={() => void add()}
           returnKeyType="done"
         />
         <Pressable
           testID="reminder-add"
           accessibilityRole="button"
           style={styles.add}
-          onPress={add}
+          onPress={() => void add()}
         >
           <Text style={styles.addText}>Add</Text>
         </Pressable>
