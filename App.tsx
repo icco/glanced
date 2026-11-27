@@ -52,12 +52,12 @@ const tabs: { key: Tab; label: string }[] = [
 ];
 
 export function Root({ db }: { db: Db }) {
-  const [mode, setModeState] = useState<ThemeMode>('system');
+  const [mode, setMode] = useState<ThemeMode>('system');
   useEffect(() => {
     getMeta(db, 'theme')
       .then(v => {
         if (isThemeMode(v)) {
-          setModeState(v);
+          setMode(v);
         }
       })
       .catch(e => console.warn('load theme', e));
@@ -69,7 +69,7 @@ export function Root({ db }: { db: Db }) {
     () => ({
       mode,
       setMode: (next: ThemeMode) => {
-        setModeState(next);
+        setMode(next);
         setMeta(db, 'theme', next)
           .then(refreshWidgets)
           .catch(e => console.warn('save theme', e));
@@ -91,7 +91,9 @@ function Shell({ db }: { db: Db }) {
   const styles = useStyles(makeStyles);
   const today = useToday();
   const todayRef = useRef(today);
-  todayRef.current = today;
+  useEffect(() => {
+    todayRef.current = today;
+  }, [today]);
   const [tab, setTab] = useState<Tab>('today');
   const [archived, setArchived] = useState<string | null>(null);
   const [link, setLink] = useState<DeepLink | null>(null);
@@ -123,19 +125,23 @@ function Shell({ db }: { db: Db }) {
   }, []);
 
   const tapped = Notifications.useLastNotificationResponse();
-  useEffect(() => {
-    if (
-      !tapped ||
-      !isReminderNotification(tapped.notification.request.identifier)
-    ) {
-      return;
+  const reminderTapped =
+    !!tapped && isReminderNotification(tapped.notification.request.identifier);
+  const [seenTap, setSeenTap] = useState<typeof tapped>(null);
+  if (tapped !== seenTap) {
+    setSeenTap(tapped);
+    if (reminderTapped) {
+      setTab('today');
+      setArchived(null);
+      setLink(null);
+      setPage(null);
     }
-    Notifications.clearLastNotificationResponse();
-    setTab('today');
-    setArchived(null);
-    setLink(null);
-    setPage(null);
-  }, [tapped]);
+  }
+  useEffect(() => {
+    if (reminderTapped) {
+      Notifications.clearLastNotificationResponse();
+    }
+  }, [reminderTapped, tapped]);
 
   useEffect(() => {
     if (!page) {
@@ -251,10 +257,10 @@ function App() {
       syncReminders(() => loadReminders(db)).catch(e =>
         console.warn('schedule reminders', e),
       );
-    sync();
+    void sync();
     const sub = AppState.addEventListener('change', state => {
       if (state === 'active') {
-        sync();
+        void sync();
       }
     });
     return () => sub.remove();

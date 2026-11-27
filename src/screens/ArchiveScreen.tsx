@@ -20,14 +20,15 @@ export function ArchiveScreen({
   const db = useDb();
   const [rows, setRows] = useState<ArchiveRow[]>([]);
 
-  const load = useCallback(async () => {
-    setRows(await listArchive(db, today));
-  }, [db, today]);
+  const load = useCallback(
+    () => listArchive(db, today).then(setRows),
+    [db, today],
+  );
 
   useEffect(() => {
-    load();
+    void load();
     return subscribeDataChanged(() => {
-      load();
+      void load();
     });
   }, [load]);
 

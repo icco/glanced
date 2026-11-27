@@ -13,11 +13,19 @@ export async function flush(times = 5) {
   }
 }
 
+// act() in async mode for a synchronous body, so pending effects and microtasks flush.
+export function actAsync(fn: () => void): Promise<void> {
+  return act(() => {
+    fn();
+    return Promise.resolve();
+  });
+}
+
 const mounted: Renderer[] = [];
 
 export async function render(el: React.ReactElement): Promise<Renderer> {
   let r!: Renderer;
-  await act(async () => {
+  await actAsync(() => {
     r = ReactTestRenderer.create(el);
   });
   mounted.push(r);
@@ -28,9 +36,7 @@ export async function render(el: React.ReactElement): Promise<Renderer> {
 export async function cleanup() {
   while (mounted.length) {
     const r = mounted.pop() as Renderer;
-    await act(async () => {
-      r.unmount();
-    });
+    await actAsync(() => r.unmount());
   }
 }
 
@@ -42,6 +48,16 @@ export function byTestId(r: Renderer, id: string): ReactTestInstance {
     throw new Error(`no element with testID ${id}`);
   }
   return matches.find(n => typeof n.props.onPress === 'function') ?? matches[0];
+}
+
+export function handler(
+  r: Renderer,
+  id: string,
+  name: string,
+): (...args: unknown[]) => unknown {
+  return (
+    byTestId(r, id).props as Record<string, (...args: unknown[]) => unknown>
+  )[name];
 }
 
 export function hasTestId(r: Renderer, id: string): boolean {
@@ -65,8 +81,8 @@ export function allText(r: Renderer): string {
 }
 
 export async function press(r: Renderer, id: string) {
-  await act(async () => {
-    byTestId(r, id).props.onPress();
+  await actAsync(() => {
+    (byTestId(r, id).props as { onPress: () => void }).onPress();
   });
   await flush();
 }

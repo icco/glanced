@@ -1,14 +1,17 @@
 import React from 'react';
-import { act } from 'react-test-renderer';
 import { memoryDb } from '../helpers/memoryDb';
+import type { StyleProp, TextStyle } from 'react-native';
 import { Root } from '../../App';
+import type { Db, Param } from '../../src/db/types';
 import { addLine, listLines, setSignal } from '../../src/cards/repo';
 import { localDate } from '../../src/cards/day';
 import {
+  actAsync,
   allText,
   byTestId,
   cleanup,
   flush,
+  handler,
   hasTestId,
   press,
   render,
@@ -79,8 +82,8 @@ test('moveToFullCardShowsMessage', async () => {
   }
   const line = await addLine(db, `today:${localDate(new Date())}`, 'Stay here');
   const r = await render(<Root db={db} />);
-  await act(async () => {
-    byTestId(r, `text-${line.id}`).props.onLongPress();
+  await actAsync(() => {
+    handler(r, `text-${line.id}`, 'onLongPress')();
   });
   await flush();
   await press(r, 'menu-move-someday');
@@ -100,7 +103,7 @@ test('archiveListsPastCardsNewestFirst', async () => {
       n.props.testID.startsWith('archive-') &&
       typeof n.type === 'string',
   );
-  expect(rows.map(n => n.props.testID)).toEqual([
+  expect(rows.map(n => n.props.testID as string)).toEqual([
     'archive-today:2026-01-05',
     'archive-today:2026-01-02',
   ]);
@@ -112,7 +115,7 @@ test('todayTabFollowsDateChange', async () => {
     jest.setSystemTime(new Date(2026, 10, 12, 23, 59, 0));
     const r = await render(<Root db={memoryDb()} />);
     expect(allText(r)).toContain('Thu, Nov 12');
-    await act(async () => {
+    await actAsync(() => {
       jest.setSystemTime(new Date(2026, 10, 13, 0, 0, 5));
       jest.advanceTimersByTime(70_000);
     });
@@ -128,12 +131,14 @@ test('submitThenBlurSavesNewLineOnce', async () => {
   const r = await render(<Root db={db} />);
   await press(r, 'slot-1');
   const input = byTestId(r, 'input-new-1');
-  await act(async () => {
-    input.props.onChangeText('Buy stamps');
+  await actAsync(() => {
+    (input.props as { onChangeText: (t: string) => void }).onChangeText(
+      'Buy stamps',
+    );
   });
-  await act(async () => {
-    byTestId(r, 'input-new-1').props.onSubmitEditing();
-    byTestId(r, 'input-new-1').props.onBlur();
+  await actAsync(() => {
+    handler(r, 'input-new-1', 'onSubmitEditing')();
+    handler(r, 'input-new-1', 'onBlur')();
   });
   await flush();
   const lines = await listLines(db, `today:${localDate(new Date())}`);
@@ -141,17 +146,18 @@ test('submitThenBlurSavesNewLineOnce', async () => {
 });
 
 test('midnightDoesNotReapplyLaunchLink', async () => {
-  const { Linking } = require('react-native');
-  (Linking.getInitialURL as jest.Mock).mockResolvedValueOnce(
-    'glanced://card/next',
-  );
+  const { Linking } =
+    jest.requireActual<typeof import('react-native')>('react-native');
+  jest
+    .spyOn(Linking, 'getInitialURL')
+    .mockResolvedValueOnce('glanced://card/next');
   jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick'] });
   try {
     jest.setSystemTime(new Date(2026, 10, 12, 23, 59, 0));
     const r = await render(<Root db={memoryDb()} />);
     expect(hasTestId(r, 'card-next')).toBe(true);
     await press(r, 'tab-someday');
-    await act(async () => {
+    await actAsync(() => {
       jest.setSystemTime(new Date(2026, 10, 13, 0, 0, 5));
       jest.advanceTimersByTime(70_000);
     });
@@ -176,18 +182,18 @@ test('archiveCountsInOneQuery', async () => {
   await setSignal(db, a.id, 'done');
   let selects = 0;
   const counting = {
-    execute: (sql: string, params?: any[]) => {
+    execute: (sql: string, params?: Param[]) => {
       if (sql.startsWith('SELECT')) {
         selects++;
       }
       return db.execute(sql, params);
     },
-    transaction: db.transaction,
+    transaction: <T,>(fn: (tx: Db) => Promise<T>) => db.transaction(fn),
   };
   const r = await render(<Root db={counting} />);
   await press(r, 'tab-archive');
   selects = 0;
-  await act(async () => {
+  await actAsync(() => {
     const { emitDataChanged } = jest.requireActual<
       typeof import('../../src/cards/events')
     >('../../src/cards/events');
@@ -199,14 +205,16 @@ test('archiveCountsInOneQuery', async () => {
 });
 
 test('activeTabVisibleInDarkMode', async () => {
-  const RN = require('react-native');
+  const RN = jest.requireActual<typeof import('react-native')>('react-native');
   const spy = jest.spyOn(RN, 'useColorScheme').mockReturnValue('dark');
   try {
     const r = await render(<Root db={memoryDb()} />);
     const label = byTestId(r, 'tab-today').findAll(
       n => typeof n.type === 'string' && typeof n.props.children === 'string',
     )[0];
-    const style = RN.StyleSheet.flatten(label.props.style);
+    const style = RN.StyleSheet.flatten(
+      label.props.style as StyleProp<TextStyle>,
+    );
     expect(style.color).toBe('#EDE6D6');
   } finally {
     spy.mockRestore();
@@ -219,8 +227,8 @@ test('archivedLineCanMoveToToday', async () => {
   const r = await render(<Root db={db} />);
   await press(r, 'tab-archive');
   await press(r, 'archive-today:2026-01-02');
-  await act(async () => {
-    byTestId(r, `text-${line.id}`).props.onLongPress();
+  await actAsync(() => {
+    handler(r, `text-${line.id}`, 'onLongPress')();
   });
   await flush();
   expect(hasTestId(r, 'menu-move-today')).toBe(true);
@@ -233,35 +241,36 @@ test('failedSaveKeepsDraftForRetry', async () => {
   const db = memoryDb();
   let fail = true;
   const flaky = {
-    execute: (sql: string, params?: any[]) =>
+    execute: (sql: string, params?: Param[]) =>
       fail && sql.startsWith('INSERT OR REPLACE INTO lines')
         ? Promise.reject(new Error('disk full'))
         : db.execute(sql, params),
-    transaction: <T,>(fn: (tx: any) => Promise<T>) =>
+    transaction: <T,>(fn: (tx: Db) => Promise<T>) =>
       db.transaction(tx =>
         fn({
-          execute: (sql: string, params?: any[]) =>
+          execute: (sql: string, params?: Param[]) =>
             fail && sql.startsWith('INSERT OR REPLACE INTO lines')
               ? Promise.reject(new Error('disk full'))
               : tx.execute(sql, params),
-          transaction: tx.transaction,
+          transaction: <U,>(inner: (t: Db) => Promise<U>) =>
+            tx.transaction(inner),
         }),
       ),
   };
   const r = await render(<Root db={flaky} />);
   await press(r, 'slot-1');
-  await act(async () => {
-    byTestId(r, 'input-new-1').props.onChangeText('Buy stamps');
+  await actAsync(() => {
+    handler(r, 'input-new-1', 'onChangeText')('Buy stamps');
   });
-  await act(async () => {
-    byTestId(r, 'input-new-1').props.onSubmitEditing();
+  await actAsync(() => {
+    handler(r, 'input-new-1', 'onSubmitEditing')();
   });
   await flush();
   expect(allText(r)).toContain('disk full');
   expect(byTestId(r, 'input-new-1').props.value).toBe('Buy stamps');
   fail = false;
-  await act(async () => {
-    byTestId(r, 'input-new-1').props.onSubmitEditing();
+  await actAsync(() => {
+    handler(r, 'input-new-1', 'onSubmitEditing')();
   });
   await flush();
   const lines = await listLines(db, `today:${localDate(new Date())}`);
@@ -275,20 +284,20 @@ test('inputLockedWhileSaving', async () => {
     release = r;
   });
   const slow = {
-    execute: (sql: string, params?: any[]) => db.execute(sql, params),
-    transaction: <T,>(fn: (tx: any) => Promise<T>) =>
+    execute: (sql: string, params?: Param[]) => db.execute(sql, params),
+    transaction: <T,>(fn: (tx: Db) => Promise<T>) =>
       gate.then(() => db.transaction(fn)),
   };
   const r = await render(<Root db={slow} />);
   await press(r, 'slot-1');
-  await act(async () => {
-    byTestId(r, 'input-new-1').props.onChangeText('Buy stamps');
+  await actAsync(() => {
+    handler(r, 'input-new-1', 'onChangeText')('Buy stamps');
   });
-  await act(async () => {
-    byTestId(r, 'input-new-1').props.onSubmitEditing();
+  await actAsync(() => {
+    handler(r, 'input-new-1', 'onSubmitEditing')();
   });
   expect(byTestId(r, 'input-new-1').props.editable).toBe(false);
-  await act(async () => {
+  await actAsync(() => {
     release();
   });
   await flush();

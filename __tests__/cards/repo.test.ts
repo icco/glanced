@@ -104,7 +104,7 @@ test('everyWriteAppendsOutbox', async () => {
     "SELECT entity, entity_id, payload FROM outbox WHERE entity = 'line' ORDER BY seq",
   );
   expect(rows).toHaveLength(3);
-  const last = JSON.parse(rows[2].payload as string);
+  const last = JSON.parse(rows[2].payload as string) as Record<string, unknown>;
   expect(Object.keys(last)).toEqual([
     'id',
     'card_id',
@@ -126,7 +126,9 @@ test('everyWriteAppendsOutbox', async () => {
   const cards = await db.execute(
     "SELECT payload FROM outbox WHERE entity = 'card'",
   );
-  expect(Object.keys(JSON.parse(cards.rows[0].payload as string))).toEqual([
+  expect(
+    Object.keys(JSON.parse(cards.rows[0].payload as string) as object),
+  ).toEqual([
     'id',
     'kind',
     'date',
@@ -182,9 +184,9 @@ test('writeListenerCalledAfterCommit', async () => {
   const db = memoryDb();
   const counts: number[] = [];
   setWriteListener(() => {
-    db.execute('SELECT COUNT(*) AS n FROM lines').then(r =>
-      counts.push(r.rows[0].n as number),
-    );
+    void db
+      .execute('SELECT COUNT(*) AS n FROM lines')
+      .then(r => counts.push(r.rows[0].n as number));
   });
   await addLine(db, 'next', 'x');
   await new Promise(r => setImmediate(r));
@@ -204,9 +206,9 @@ test('listTodayCardsNewestFirst', async () => {
 });
 
 test('localWriteRefreshesWidgetsAndNotifies', async () => {
-  const NativeGlanced = jest.requireMock<any>(
-    '../../specs/NativeGlanced',
-  ).default;
+  const NativeGlanced = jest.requireMock<{
+    default: { refreshWidgets: jest.Mock };
+  }>('../../specs/NativeGlanced').default;
   const { subscribeDataChanged } = jest.requireActual<
     typeof import('../../src/cards/events')
   >('../../src/cards/events');

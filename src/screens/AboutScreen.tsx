@@ -10,7 +10,7 @@ const key = (n: Notice) => `${n.name}@${n.version}`;
 
 export function AboutScreen() {
   const styles = useStyles(makeStyles);
-  const notices = useMemo(allNotices, []);
+  const notices = useMemo(() => allNotices(), []);
   const [open, setOpen] = useState<string | null>(null);
 
   return (

@@ -20,7 +20,7 @@ test('syncRemindersReplacesOnlyReminderSchedules', async () => {
   n.getAllScheduledNotificationsAsync.mockResolvedValueOnce([
     { identifier: 'reminder:old' },
     { identifier: 'other' },
-  ] as any);
+  ] as unknown as Notifications.NotificationRequest[]);
   await syncReminders(() =>
     Promise.resolve([write, { ...write, id: 'b', enabled: false }]),
   );
@@ -31,7 +31,10 @@ test('syncRemindersReplacesOnlyReminderSchedules', async () => {
     [
       {
         identifier: 'reminder:a',
-        content: { title: 'Write a post', data: { zone: expect.any(String) } },
+        content: {
+          title: 'Write a post',
+          data: { zone: expect.any(String) as unknown },
+        },
         trigger: { type: 'daily', hour: 9, minute: 0, channelId: 'reminders' },
       },
     ],
@@ -42,15 +45,17 @@ test('ensurePermissionAsksOnceWhenAllowed', async () => {
   n.getPermissionsAsync.mockResolvedValueOnce({
     granted: false,
     canAskAgain: true,
-  } as any);
-  n.requestPermissionsAsync.mockResolvedValueOnce({ granted: false } as any);
+  } as Notifications.NotificationPermissionsStatus);
+  n.requestPermissionsAsync.mockResolvedValueOnce({
+    granted: false,
+  } as Notifications.NotificationPermissionsStatus);
   expect(await ensurePermission()).toBe(false);
   expect(n.requestPermissionsAsync).toHaveBeenCalledTimes(1);
 
   n.getPermissionsAsync.mockResolvedValueOnce({
     granted: false,
     canAskAgain: false,
-  } as any);
+  } as Notifications.NotificationPermissionsStatus);
   expect(await ensurePermission()).toBe(false);
   expect(n.requestPermissionsAsync).toHaveBeenCalledTimes(1);
 });
@@ -102,7 +107,7 @@ test('unchanged schedules are kept and stale ones replaced', async () => {
     pending('a', zone, 9),
     pending('b', 'Antarctica/Troll', 9),
     pending('c', zone, 8),
-  ] as any);
+  ] as unknown as Notifications.NotificationRequest[]);
   await syncReminders(() =>
     Promise.resolve([write, { ...write, id: 'b' }, { ...write, id: 'c' }]),
   );

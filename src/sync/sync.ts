@@ -26,7 +26,10 @@ async function push(db: Db, api: Api, token: string): Promise<number> {
     const lines = new Map<string, Line>();
     for (const r of rows) {
       const target = r.entity === 'card' ? cards : lines;
-      target.set(r.entity_id as string, JSON.parse(r.payload as string));
+      target.set(
+        r.entity_id as string,
+        JSON.parse(r.payload as string) as Card & Line,
+      );
     }
     await api.push(token, {
       device_id: deviceId,
