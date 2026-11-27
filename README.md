@@ -17,14 +17,15 @@ React Native Android app and home screen widget for Analog-style task cards: a f
 
 - Node.js **25+** (aggressive stack; satisfies [React Native 0.85 engines](https://www.npmjs.com/package/react-native))
 - **JDK 21** (Temurin recommended) and Android SDK (Android Studio) for local Android builds
-- **Gradle 9.5.0** + **Kotlin 2.3.20** — Gradle 9.5 bundles Kotlin 2.3; Meta’s `@react-native/gradle-plugin` still pins Kotlin **2.1.20**, which cannot compile against that stdlib. We **`patch-package`** the plugin to Kotlin **2.3.20** and set `KotlinCompile` **`apiVersion`** to **2.2** (Kotlin 2.3 rejects 1.8; 1.9 is deprecated). See `patches/` + `postinstall`. Remove the patch after a future RN release aligns versions.
+- **Gradle 9.3.1** + **Kotlin 2.1.20**, the versions React Native 0.85 and Expo SDK 56 are released against. Expo's Gradle plugin is built with Kotlin 2.1.20 and does not compile on Gradle 9.5, which bundles Kotlin 2.3.
 - **ESLint 8** (pinned): `@react-native/eslint-config@0.85`’s Flow plugin is not compatible with ESLint 9 yet
 
 ## Run locally
 
-The Gradle plugin patch also upgrades Foojay's toolchain resolver to **1.0.0**.
+`patches/` upgrades Foojay's toolchain resolver in `@react-native/gradle-plugin` to **1.0.0**.
 The upstream **0.5.0** resolver references `JvmVendorSpec.IBM_SEMERU`, removed
 in Gradle 9, and fails before Android configuration on a fresh installation.
+Remove the patch once a React Native release ships the newer resolver.
 
 ```bash
 npm install
