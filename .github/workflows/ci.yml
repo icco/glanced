@@ -16,7 +16,7 @@ jobs:
           run_install: false
       - uses: actions/setup-node@v6
         with:
-          node-version: "25"
+          node-version: 26.0.0
           cache: pnpm
       - uses: actions/setup-java@v5
         with:
