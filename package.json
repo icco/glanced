@@ -12,7 +12,10 @@
     "licenses:js": "node scripts/licenses.mts"
   },
   "dependencies": {
+    "@react-native-community/datetimepicker": "9.1.0",
     "@react-native/new-app-screen": "0.85.2",
+    "expo": "~56.0.0",
+    "expo-notifications": "~56.0.26",
     "react": "19.2.5",
     "react-native": "0.85.2",
     "react-native-background-fetch": "4.4.2",
@@ -36,6 +39,7 @@
     "@types/node": "^25.9.9",
     "@types/react": "^19.2.14",
     "@types/react-test-renderer": "^19.1.0",
+    "babel-preset-expo": "~56.0.0",
     "eslint": "^8.57.1",
     "eslint-plugin-ft-flow": "^2.0.3",
     "jest": "^30.3.0",

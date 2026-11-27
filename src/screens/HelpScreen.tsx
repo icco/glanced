@@ -54,8 +54,20 @@ const sections: { title: string; items: Item[] }[] = [
   {
     title: 'Buttons',
     items: [
-      ['⚙', 'Settings: appearance, sync, Help, and About.'],
+      ['⚙', 'Settings: appearance, daily reminders, sync, Help, and About.'],
       ['‹', 'Goes back to the previous screen.'],
+    ],
+  },
+  {
+    title: 'Reminders',
+    items: [
+      [
+        'Add',
+        'In Settings, pick a time, type what to be reminded of, and tap Add. You get a notification at that time every day.',
+      ],
+      ['Time', 'Tap the time on a reminder to change it.'],
+      ['Switch', 'Pauses a reminder without deleting it.'],
+      ['✕', 'Deletes the reminder.'],
     ],
   },
   {

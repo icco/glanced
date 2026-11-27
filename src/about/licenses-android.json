@@ -29,9 +29,9 @@
         },
         {
             "uniqueId": "androidx.annotation:annotation-experimental",
-            "artifactVersion": "1.4.0",
+            "artifactVersion": "1.4.1",
             "name": "Experimental annotation",
-            "website": "https://developer.android.com/jetpack/androidx/releases/annotation#1.4.0",
+            "website": "https://developer.android.com/jetpack/androidx/releases/annotation#1.4.1",
             "licenses": [
                 "Apache-2.0"
             ]
@@ -100,19 +100,28 @@
             ]
         },
         {
-            "uniqueId": "androidx.collection:collection",
-            "artifactVersion": "1.1.0",
-            "name": "Support collections",
+            "uniqueId": "androidx.cardview:cardview",
+            "artifactVersion": "1.0.0",
+            "name": "Support CardView v7",
             "website": "http://developer.android.com/tools/extras/support-library.html",
             "licenses": [
                 "Apache-2.0"
             ]
         },
         {
+            "uniqueId": "androidx.collection:collection",
+            "artifactVersion": "1.4.2",
+            "name": "collections",
+            "website": "https://developer.android.com/jetpack/androidx/releases/collection#1.4.2",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
             "uniqueId": "androidx.collection:collection-ktx",
-            "artifactVersion": "1.1.0",
+            "artifactVersion": "1.4.2",
             "name": "Collections Kotlin Extensions",
-            "website": "http://developer.android.com/tools/extras/support-library.html",
+            "website": "https://developer.android.com/jetpack/androidx/releases/collection#1.4.2",
             "licenses": [
                 "Apache-2.0"
             ]
@@ -127,28 +136,55 @@
             ]
         },
         {
-            "uniqueId": "androidx.coordinatorlayout:coordinatorlayout",
+            "uniqueId": "androidx.constraintlayout:constraintlayout",
+            "artifactVersion": "2.1.0",
+            "name": "Android ConstraintLayout",
+            "website": "http://tools.android.com",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "androidx.constraintlayout:constraintlayout-core",
             "artifactVersion": "1.0.0",
+            "name": "Android ConstraintLayout Core",
+            "website": "http://tools.android.com",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "androidx.coordinatorlayout:coordinatorlayout",
+            "artifactVersion": "1.1.0",
             "name": "Support Coordinator Layout",
-            "website": "http://developer.android.com/tools/extras/support-library.html",
+            "website": "https://developer.android.com/jetpack/androidx",
             "licenses": [
                 "Apache-2.0"
             ]
         },
         {
             "uniqueId": "androidx.core:core",
-            "artifactVersion": "1.13.1",
+            "artifactVersion": "1.17.0",
             "name": "Core",
-            "website": "https://developer.android.com/jetpack/androidx/releases/core#1.13.1",
+            "website": "https://developer.android.com/jetpack/androidx/releases/core#1.17.0",
             "licenses": [
                 "Apache-2.0"
             ]
         },
         {
             "uniqueId": "androidx.core:core-ktx",
-            "artifactVersion": "1.13.1",
+            "artifactVersion": "1.17.0",
             "name": "Core Kotlin Extensions",
-            "website": "https://developer.android.com/jetpack/androidx/releases/core#1.13.1",
+            "website": "https://developer.android.com/jetpack/androidx/releases/core#1.17.0",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "androidx.core:core-viewtree",
+            "artifactVersion": "1.0.0",
+            "name": "androidx.core:core-viewtree",
+            "website": "https://developer.android.com/jetpack/androidx/releases/core#1.0.0",
             "licenses": [
                 "Apache-2.0"
             ]
@@ -164,9 +200,9 @@
         },
         {
             "uniqueId": "androidx.customview:customview",
-            "artifactVersion": "1.0.0",
+            "artifactVersion": "1.1.0",
             "name": "Support Custom View",
-            "website": "http://developer.android.com/tools/extras/support-library.html",
+            "website": "https://developer.android.com/jetpack/androidx",
             "licenses": [
                 "Apache-2.0"
             ]
@@ -236,18 +272,27 @@
         },
         {
             "uniqueId": "androidx.documentfile:documentfile",
-            "artifactVersion": "1.0.0",
-            "name": "Support Document File",
-            "website": "http://developer.android.com/tools/extras/support-library.html",
+            "artifactVersion": "1.1.0",
+            "name": "Document File",
+            "website": "https://developer.android.com/jetpack/androidx/releases/documentfile#1.1.0",
             "licenses": [
                 "Apache-2.0"
             ]
         },
         {
             "uniqueId": "androidx.drawerlayout:drawerlayout",
-            "artifactVersion": "1.0.0",
+            "artifactVersion": "1.1.1",
             "name": "Support Drawer Layout",
-            "website": "http://developer.android.com/tools/extras/support-library.html",
+            "website": "https://developer.android.com/jetpack/androidx",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "androidx.dynamicanimation:dynamicanimation",
+            "artifactVersion": "1.1.0",
+            "name": "DynamicAnimation",
+            "website": "https://developer.android.com/jetpack/androidx/releases/dynamicanimation#1.1.0",
             "licenses": [
                 "Apache-2.0"
             ]
@@ -284,6 +329,15 @@
             "artifactVersion": "1.8.6",
             "name": "Fragment Kotlin Extensions",
             "website": "https://developer.android.com/jetpack/androidx/releases/fragment#1.8.6",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "androidx.graphics:graphics-shapes",
+            "artifactVersion": "1.0.1",
+            "name": "Graphics Shapes",
+            "website": "https://developer.android.com/jetpack/androidx/releases/graphics#1.0.1",
             "licenses": [
                 "Apache-2.0"
             ]
@@ -326,9 +380,18 @@
         },
         {
             "uniqueId": "androidx.lifecycle:lifecycle-common",
-            "artifactVersion": "2.8.5",
+            "artifactVersion": "2.9.3",
             "name": "Lifecycle-Common",
-            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.8.5",
+            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.9.3",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "androidx.lifecycle:lifecycle-common-java8",
+            "artifactVersion": "2.9.3",
+            "name": "Lifecycle-Common for Java 8",
+            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.9.3",
             "licenses": [
                 "Apache-2.0"
             ]
@@ -344,90 +407,90 @@
         },
         {
             "uniqueId": "androidx.lifecycle:lifecycle-livedata",
-            "artifactVersion": "2.8.5",
+            "artifactVersion": "2.9.3",
             "name": "Lifecycle LiveData",
-            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.8.5",
+            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.9.3",
             "licenses": [
                 "Apache-2.0"
             ]
         },
         {
             "uniqueId": "androidx.lifecycle:lifecycle-livedata-core",
-            "artifactVersion": "2.8.5",
+            "artifactVersion": "2.9.3",
             "name": "Lifecycle LiveData Core",
-            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.8.5",
+            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.9.3",
             "licenses": [
                 "Apache-2.0"
             ]
         },
         {
             "uniqueId": "androidx.lifecycle:lifecycle-livedata-core-ktx",
-            "artifactVersion": "2.8.5",
+            "artifactVersion": "2.9.3",
             "name": "LiveData Core Kotlin Extensions",
-            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.8.5",
+            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.9.3",
             "licenses": [
                 "Apache-2.0"
             ]
         },
         {
             "uniqueId": "androidx.lifecycle:lifecycle-process",
-            "artifactVersion": "2.8.5",
+            "artifactVersion": "2.9.3",
             "name": "Lifecycle Process",
-            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.8.5",
+            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.9.3",
             "licenses": [
                 "Apache-2.0"
             ]
         },
         {
             "uniqueId": "androidx.lifecycle:lifecycle-runtime",
-            "artifactVersion": "2.8.5",
+            "artifactVersion": "2.9.3",
             "name": "Lifecycle Runtime",
-            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.8.5",
+            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.9.3",
             "licenses": [
                 "Apache-2.0"
             ]
         },
         {
             "uniqueId": "androidx.lifecycle:lifecycle-runtime-ktx",
-            "artifactVersion": "2.8.5",
+            "artifactVersion": "2.9.3",
             "name": "Lifecycle Kotlin Extensions",
-            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.8.5",
+            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.9.3",
             "licenses": [
                 "Apache-2.0"
             ]
         },
         {
             "uniqueId": "androidx.lifecycle:lifecycle-service",
-            "artifactVersion": "2.8.5",
+            "artifactVersion": "2.9.3",
             "name": "Lifecycle Service",
-            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.8.5",
+            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.9.3",
             "licenses": [
                 "Apache-2.0"
             ]
         },
         {
             "uniqueId": "androidx.lifecycle:lifecycle-viewmodel",
-            "artifactVersion": "2.8.5",
+            "artifactVersion": "2.9.3",
             "name": "Lifecycle ViewModel",
-            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.8.5",
+            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.9.3",
             "licenses": [
                 "Apache-2.0"
             ]
         },
         {
             "uniqueId": "androidx.lifecycle:lifecycle-viewmodel-ktx",
-            "artifactVersion": "2.8.5",
+            "artifactVersion": "2.9.3",
             "name": "Lifecycle ViewModel Kotlin Extensions",
-            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.8.5",
+            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.9.3",
             "licenses": [
                 "Apache-2.0"
             ]
         },
         {
             "uniqueId": "androidx.lifecycle:lifecycle-viewmodel-savedstate",
-            "artifactVersion": "2.8.5",
+            "artifactVersion": "2.9.3",
             "name": "Lifecycle ViewModel with SavedState",
-            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.8.5",
+            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.9.3",
             "licenses": [
                 "Apache-2.0"
             ]
@@ -470,9 +533,18 @@
         },
         {
             "uniqueId": "androidx.profileinstaller:profileinstaller",
-            "artifactVersion": "1.3.1",
-            "name": "androidx.profileinstaller:profileinstaller",
-            "website": "https://developer.android.com/jetpack/androidx/releases/profileinstaller#1.3.1",
+            "artifactVersion": "1.4.0",
+            "name": "Profile Installer",
+            "website": "https://developer.android.com/jetpack/androidx/releases/profileinstaller#1.4.0",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "androidx.recyclerview:recyclerview",
+            "artifactVersion": "1.2.1",
+            "name": "Support RecyclerView",
+            "website": "https://developer.android.com/jetpack/androidx/releases/recyclerview#1.2.1",
             "licenses": [
                 "Apache-2.0"
             ]
@@ -488,18 +560,18 @@
         },
         {
             "uniqueId": "androidx.savedstate:savedstate",
-            "artifactVersion": "1.2.1",
+            "artifactVersion": "1.3.1",
             "name": "Saved State",
-            "website": "https://developer.android.com/jetpack/androidx/releases/savedstate#1.2.1",
+            "website": "https://developer.android.com/jetpack/androidx/releases/savedstate#1.3.1",
             "licenses": [
                 "Apache-2.0"
             ]
         },
         {
             "uniqueId": "androidx.savedstate:savedstate-ktx",
-            "artifactVersion": "1.2.1",
+            "artifactVersion": "1.3.1",
             "name": "SavedState Kotlin Extensions",
-            "website": "https://developer.android.com/jetpack/androidx/releases/savedstate#1.2.1",
+            "website": "https://developer.android.com/jetpack/androidx/releases/savedstate#1.3.1",
             "licenses": [
                 "Apache-2.0"
             ]
@@ -533,9 +605,27 @@
         },
         {
             "uniqueId": "androidx.tracing:tracing",
-            "artifactVersion": "1.1.0",
+            "artifactVersion": "1.2.0",
             "name": "Android Tracing",
-            "website": "https://developer.android.com/jetpack/androidx/releases/tracing#1.1.0",
+            "website": "https://developer.android.com/jetpack/androidx/releases/tracing#1.2.0",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "androidx.tracing:tracing-ktx",
+            "artifactVersion": "1.2.0",
+            "name": "Android Tracing Runtime Kotlin Extensions",
+            "website": "https://developer.android.com/jetpack/androidx/releases/tracing#1.2.0",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "androidx.transition:transition",
+            "artifactVersion": "1.5.0",
+            "name": "Transition",
+            "website": "https://developer.android.com/jetpack/androidx/releases/transition#1.5.0",
             "licenses": [
                 "Apache-2.0"
             ]
@@ -568,12 +658,29 @@
             ]
         },
         {
+            "uniqueId": "androidx.viewpager2:viewpager2",
+            "artifactVersion": "1.0.0",
+            "name": "AndroidX Widget ViewPager2",
+            "website": "https://developer.android.com/jetpack/androidx",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
             "uniqueId": "androidx.viewpager:viewpager",
             "artifactVersion": "1.0.0",
             "name": "Support View Pager",
             "website": "http://developer.android.com/tools/extras/support-library.html",
             "licenses": [
                 "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.android.installreferrer:installreferrer",
+            "artifactVersion": "2.2",
+            "name": "com.android.installreferrer:installreferrer",
+            "licenses": [
+                "ASDKL"
             ]
         },
         {
@@ -809,10 +916,197 @@
             ]
         },
         {
+            "uniqueId": "com.google.android.datatransport:transport-api",
+            "artifactVersion": "3.1.0",
+            "name": "com.google.android.datatransport:transport-api",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.google.android.datatransport:transport-backend-cct",
+            "artifactVersion": "3.1.9",
+            "name": "com.google.android.datatransport:transport-backend-cct",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.google.android.datatransport:transport-runtime",
+            "artifactVersion": "3.1.9",
+            "name": "com.google.android.datatransport:transport-runtime",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.google.android.gms:play-services-base",
+            "artifactVersion": "18.1.0",
+            "name": "play-services-base",
+            "licenses": [
+                "ASDKL"
+            ]
+        },
+        {
+            "uniqueId": "com.google.android.gms:play-services-basement",
+            "artifactVersion": "18.3.0",
+            "name": "play-services-basement",
+            "licenses": [
+                "ASDKL"
+            ]
+        },
+        {
+            "uniqueId": "com.google.android.gms:play-services-cloud-messaging",
+            "artifactVersion": "17.2.0",
+            "name": "play-services-cloud-messaging",
+            "licenses": [
+                "ASDKL"
+            ]
+        },
+        {
+            "uniqueId": "com.google.android.gms:play-services-stats",
+            "artifactVersion": "17.0.2",
+            "name": "play-services-stats",
+            "licenses": [
+                "ASDKL"
+            ]
+        },
+        {
+            "uniqueId": "com.google.android.gms:play-services-tasks",
+            "artifactVersion": "18.1.0",
+            "name": "play-services-tasks",
+            "licenses": [
+                "ASDKL"
+            ]
+        },
+        {
+            "uniqueId": "com.google.android.material:material",
+            "artifactVersion": "1.13.0",
+            "name": "Material Components for Android",
+            "website": "https://github.com/material-components/material-components-android",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
             "uniqueId": "com.google.code.findbugs:jsr305",
             "artifactVersion": "3.0.2",
             "name": "FindBugs-jsr305",
             "website": "http://findbugs.sourceforge.net/",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.google.code.gson:gson",
+            "artifactVersion": "2.8.6",
+            "name": "Gson",
+            "website": "https://github.com/google/gson/gson",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.google.errorprone:error_prone_annotations",
+            "artifactVersion": "2.26.0",
+            "name": "error-prone annotations",
+            "website": "https://errorprone.info/error_prone_annotations",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.google.firebase:firebase-annotations",
+            "artifactVersion": "17.0.0",
+            "name": "com.google.firebase:firebase-annotations",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.google.firebase:firebase-common",
+            "artifactVersion": "22.0.1",
+            "name": "com.google.firebase:firebase-common",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.google.firebase:firebase-components",
+            "artifactVersion": "19.0.0",
+            "name": "com.google.firebase:firebase-components",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.google.firebase:firebase-datatransport",
+            "artifactVersion": "18.2.0",
+            "name": "com.google.firebase:firebase-datatransport",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.google.firebase:firebase-encoders",
+            "artifactVersion": "17.0.0",
+            "name": "firebase-encoders",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.google.firebase:firebase-encoders-json",
+            "artifactVersion": "18.0.0",
+            "name": "firebase-encoders-json",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.google.firebase:firebase-encoders-proto",
+            "artifactVersion": "16.0.0",
+            "name": "firebase-encoders-proto",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.google.firebase:firebase-iid-interop",
+            "artifactVersion": "17.1.0",
+            "name": "firebase-iid-interop",
+            "licenses": [
+                "ASDKL"
+            ]
+        },
+        {
+            "uniqueId": "com.google.firebase:firebase-installations",
+            "artifactVersion": "18.0.0",
+            "name": "com.google.firebase:firebase-installations",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.google.firebase:firebase-installations-interop",
+            "artifactVersion": "17.1.1",
+            "name": "com.google.firebase:firebase-installations-interop",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.google.firebase:firebase-measurement-connector",
+            "artifactVersion": "19.0.0",
+            "name": "firebase-measurement-connector",
+            "licenses": [
+                "ASDKL"
+            ]
+        },
+        {
+            "uniqueId": "com.google.firebase:firebase-messaging",
+            "artifactVersion": "25.0.1",
+            "name": "com.google.firebase:firebase-messaging",
             "licenses": [
                 "Apache-2.0"
             ]
@@ -855,9 +1149,27 @@
         },
         {
             "uniqueId": "com.squareup.okio:okio",
-            "artifactVersion": "3.9.1",
+            "artifactVersion": "3.16.0",
             "name": "okio",
             "website": "https://github.com/square/okio/",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.squareup.zstd:zstd-kmp",
+            "artifactVersion": "0.4.0",
+            "name": "zstd-kmp",
+            "website": "https://github.com/square/okio-zstd/",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.squareup.zstd:zstd-kmp-okio",
+            "artifactVersion": "0.4.0",
+            "name": "zstd-kmp-okio",
+            "website": "https://github.com/square/okio-zstd/",
             "licenses": [
                 "Apache-2.0"
             ]
@@ -872,10 +1184,127 @@
             ]
         },
         {
+            "uniqueId": "commons-codec:commons-codec",
+            "artifactVersion": "1.10",
+            "name": "Apache Commons Codec",
+            "website": "http://commons.apache.org/proper/commons-codec/",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "commons-io:commons-io",
+            "artifactVersion": "1.4",
+            "name": "Commons IO",
+            "website": "http://commons.apache.org/io/",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "expo.modules.asset:expo.modules.asset",
+            "artifactVersion": "56.0.25",
+            "name": "expo.modules.asset",
+            "website": "https://github.com/expo/expo",
+            "licenses": [
+                "MIT"
+            ]
+        },
+        {
+            "uniqueId": "expo.modules.webview:expo.modules.webview",
+            "artifactVersion": "56.0.6",
+            "name": "expo.modules.webview",
+            "website": "https://github.com/expo/expo",
+            "licenses": [
+                "MIT"
+            ]
+        },
+        {
+            "uniqueId": "host.exp.exponent:expo.modules.application",
+            "artifactVersion": "56.0.3",
+            "name": "expo.modules.application",
+            "website": "https://github.com/expo/expo",
+            "licenses": [
+                "MIT"
+            ]
+        },
+        {
+            "uniqueId": "host.exp.exponent:expo.modules.filesystem",
+            "artifactVersion": "56.0.11",
+            "name": "expo.modules.filesystem",
+            "website": "https://github.com/expo/expo",
+            "licenses": [
+                "MIT"
+            ]
+        },
+        {
+            "uniqueId": "host.exp.exponent:expo.modules.font",
+            "artifactVersion": "56.0.7",
+            "name": "expo.modules.font",
+            "website": "https://github.com/expo/expo",
+            "licenses": [
+                "MIT"
+            ]
+        },
+        {
+            "uniqueId": "host.exp.exponent:expo.modules.keepawake",
+            "artifactVersion": "56.0.3",
+            "name": "expo.modules.keepawake",
+            "website": "https://github.com/expo/expo",
+            "licenses": [
+                "MIT"
+            ]
+        },
+        {
+            "uniqueId": "host.exp.exponent:expo.modules.notifications",
+            "artifactVersion": "56.0.26",
+            "name": "expo.modules.notifications",
+            "website": "https://github.com/expo/expo",
+            "licenses": [
+                "MIT"
+            ]
+        },
+        {
+            "uniqueId": "io.github.lukmccall.pika:pika-api",
+            "artifactVersion": "0.3.2",
+            "name": "pika-api",
+            "website": "https://github.com/lukmccall/pika",
+            "licenses": [
+                "MIT"
+            ]
+        },
+        {
             "uniqueId": "javax.inject:javax.inject",
             "artifactVersion": "1",
             "name": "javax.inject",
             "website": "http://code.google.com/p/atinject/",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "me.leolin:ShortcutBadger",
+            "artifactVersion": "1.1.22",
+            "name": "ShortcutBadger",
+            "website": "https://github.com/leolin310148/ShortcutBadger",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "org.brotli:dec",
+            "artifactVersion": "0.1.2",
+            "name": "org.brotli:dec",
+            "website": "http://brotli.org/dec",
+            "licenses": [
+                "MIT"
+            ]
+        },
+        {
+            "uniqueId": "org.jetbrains.kotlin:kotlin-android-extensions-runtime",
+            "artifactVersion": "2.1.20",
+            "name": "Kotlin Android Extensions Runtime",
+            "website": "https://kotlinlang.org/",
             "licenses": [
                 "Apache-2.0"
             ]
@@ -890,8 +1319,35 @@
             ]
         },
         {
+            "uniqueId": "org.jetbrains.kotlin:kotlin-bom",
+            "artifactVersion": "1.8.22",
+            "name": "Kotlin Libraries bill-of-materials",
+            "website": "https://kotlinlang.org/",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "org.jetbrains.kotlin:kotlin-parcelize-runtime",
+            "artifactVersion": "2.1.20",
+            "name": "Parcelize Runtime",
+            "website": "https://kotlinlang.org/",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "org.jetbrains.kotlin:kotlin-reflect",
+            "artifactVersion": "2.1.20",
+            "name": "Kotlin Reflect",
+            "website": "https://kotlinlang.org/",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
             "uniqueId": "org.jetbrains.kotlin:kotlin-stdlib",
-            "artifactVersion": "2.3.20",
+            "artifactVersion": "2.2.20",
             "name": "Kotlin Stdlib",
             "website": "https://kotlinlang.org/",
             "licenses": [
@@ -900,7 +1356,7 @@
         },
         {
             "uniqueId": "org.jetbrains.kotlin:kotlin-stdlib-jdk7",
-            "artifactVersion": "1.8.0",
+            "artifactVersion": "2.1.20",
             "name": "Kotlin Stdlib Jdk7",
             "website": "https://kotlinlang.org/",
             "licenses": [
@@ -909,7 +1365,7 @@
         },
         {
             "uniqueId": "org.jetbrains.kotlin:kotlin-stdlib-jdk8",
-            "artifactVersion": "1.8.0",
+            "artifactVersion": "1.8.22",
             "name": "Kotlin Stdlib Jdk8",
             "website": "https://kotlinlang.org/",
             "licenses": [
@@ -918,7 +1374,7 @@
         },
         {
             "uniqueId": "org.jetbrains.kotlinx:kotlinx-coroutines-android",
-            "artifactVersion": "1.9.0",
+            "artifactVersion": "1.10.2",
             "name": "kotlinx-coroutines-android",
             "website": "https://github.com/Kotlin/kotlinx.coroutines",
             "licenses": [
@@ -927,7 +1383,7 @@
         },
         {
             "uniqueId": "org.jetbrains.kotlinx:kotlinx-coroutines-bom",
-            "artifactVersion": "1.9.0",
+            "artifactVersion": "1.10.2",
             "name": "kotlinx-coroutines-bom",
             "website": "https://github.com/Kotlin/kotlinx.coroutines",
             "licenses": [
@@ -936,8 +1392,17 @@
         },
         {
             "uniqueId": "org.jetbrains.kotlinx:kotlinx-coroutines-core",
-            "artifactVersion": "1.9.0",
+            "artifactVersion": "1.10.2",
             "name": "kotlinx-coroutines-core",
+            "website": "https://github.com/Kotlin/kotlinx.coroutines",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "org.jetbrains.kotlinx:kotlinx-coroutines-play-services",
+            "artifactVersion": "1.10.2",
+            "name": "kotlinx-coroutines-play-services",
             "website": "https://github.com/Kotlin/kotlinx.coroutines",
             "licenses": [
                 "Apache-2.0"
@@ -978,9 +1443,25 @@
             "licenses": [
                 "Apache-2.0"
             ]
+        },
+        {
+            "uniqueId": "org.jspecify:jspecify",
+            "artifactVersion": "1.0.0",
+            "name": "JSpecify annotations",
+            "website": "http://jspecify.org/",
+            "licenses": [
+                "Apache-2.0"
+            ]
         }
     ],
     "licenses": {
+        "ASDKL": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html",
+            "internalHash": "ASDKL",
+            "spdxId": "ASDKL",
+            "hash": "ASDKL"
+        },
         "Apache-2.0": {
             "name": "Apache License 2.0",
             "url": "https://spdx.org/licenses/Apache-2.0.html",
