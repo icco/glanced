@@ -15,6 +15,7 @@ import { createApi } from '../sync/api';
 import { clearToken, getToken, setToken } from '../sync/auth';
 import { apiBaseUrl, syncNow } from '../sync/scheduler';
 import { setSyncIdentity } from '../sync/sync';
+import { Reminders } from '../ui/Reminders';
 import type { Palette } from '../ui/theme';
 import { useStyles, useThemeMode } from '../ui/theme';
 import type { ThemeMode } from '../ui/theme';
@@ -137,6 +138,8 @@ export function SettingsScreen({
           </Pressable>
         ))}
       </View>
+      <Text style={styles.label}>Daily reminders</Text>
+      <Reminders />
       <Text style={styles.label}>Server</Text>
       <TextInput
         testID="settings-url"

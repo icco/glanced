@@ -9,6 +9,7 @@ React Native Android app and home screen widget for Analog-style task cards: a f
 - On a new day, the app offers to carry over unfinished lines from the last Today card.
 - Add the widget: long-press the home screen, then Widgets, then Glanced. Switch cards with its tabs, tap a dot to check off a line, and tap a line or + to open the app.
 - To sync, open Settings (the gear), and sign in with an account created by `glanced-api user create`. Without an account, everything stays on the device.
+- Settings also holds daily reminders: pick a time, type a label such as "Write a post", and tap Add to get a notification at that time every day. Reminders stay on the device and are scheduled with [expo-notifications](https://docs.expo.dev/versions/latest/sdk/notifications/).
 - Settings also links to Help, which explains every symbol and button, and About, which shows the version and open source licenses.
 - After changing dependencies, run `npm run licenses:js` and `cd android && ./gradlew :app:exportLibraryDefinitions` to regenerate `src/about/`. CI fails when those files are stale.
 

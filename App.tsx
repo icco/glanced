@@ -9,6 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import * as Notifications from 'expo-notifications';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { DbProvider } from './src/app/DbContext';
 import { parseDeepLink } from './src/app/deepLink';
@@ -23,6 +24,12 @@ import { AboutScreen } from './src/screens/AboutScreen';
 import { HelpScreen } from './src/screens/HelpScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import type { SettingsPage } from './src/screens/SettingsScreen';
+import {
+  isReminderNotification,
+  showRemindersInForeground,
+  syncReminders,
+} from './src/reminders/notify';
+import { loadReminders } from './src/reminders/store';
 import { startSync } from './src/sync/scheduler';
 import { getMeta, setMeta } from './src/db/meta';
 import { refreshWidgets } from './src/db/native';
@@ -113,6 +120,21 @@ function Shell({ db }: { db: Db }) {
     const sub = Linking.addEventListener('url', e => open(e.url));
     return () => sub.remove();
   }, []);
+
+  const tapped = Notifications.useLastNotificationResponse();
+  useEffect(() => {
+    if (
+      !tapped ||
+      !isReminderNotification(tapped.notification.request.identifier)
+    ) {
+      return;
+    }
+    Notifications.clearLastNotificationResponse();
+    setTab('today');
+    setArchived(null);
+    setLink(null);
+    setPage(null);
+  }, [tapped]);
 
   useEffect(() => {
     if (!page) {
@@ -222,6 +244,12 @@ function Shell({ db }: { db: Db }) {
 function App() {
   const db = useMemo(() => openDb(), []);
   useEffect(() => startSync(db), [db]);
+  useEffect(() => {
+    showRemindersInForeground();
+    loadReminders(db)
+      .then(syncReminders)
+      .catch(e => console.warn('schedule reminders', e));
+  }, [db]);
   return (
     <SafeAreaProvider>
       <Root db={db} />
