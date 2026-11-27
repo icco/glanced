@@ -182,8 +182,8 @@ importers:
         specifier: 0.85.2
         version: 0.85.2(@babel/core@7.29.13(supports-color@8.1.1))(@react-native-community/cli@20.1.3(supports-color@8.1.1)(typescript@6.0.3))(@react-native/jest-preset@0.85.2(@babel/core@7.29.13(supports-color@8.1.1))(react@19.2.5)(supports-color@8.1.1))(@react-native/metro-config@0.85.2(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.5)(supports-color@8.1.1)
       react-native-background-fetch:
-        specifier: 4.4.2
-        version: 4.4.2(@expo/config-plugins@56.0.17(supports-color@8.1.1)(typescript@6.0.3))
+        specifier: 4.5.0
+        version: 4.5.0(@expo/config-plugins@56.0.17(supports-color@8.1.1)(typescript@6.0.3))
       react-native-get-random-values:
         specifier: ^2.1.0
         version: 2.1.0(react-native@0.85.2(@babel/core@7.29.13(supports-color@8.1.1))(@react-native-community/cli@20.1.3(supports-color@8.1.1)(typescript@6.0.3))(@react-native/jest-preset@0.85.2(@babel/core@7.29.13(supports-color@8.1.1))(react@19.2.5)(supports-color@8.1.1))(@react-native/metro-config@0.85.2(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.2.5)(supports-color@8.1.1))
@@ -4201,8 +4201,8 @@ packages:
   react-is@19.3.1:
     resolution: {integrity: sha512-RRieF6IyxQBkcK6pP8xOHprLTPW6QjRkbGdImtqNme+/hYVwCZkLQLdlZGOhUqXwkS9IEynaGvPJtv6XB/cz0Q==}
 
-  react-native-background-fetch@4.4.2:
-    resolution: {integrity: sha512-daBVpSPKJ6W/ET0Hr9l05N2FlApMder73cfC6K9Gb1teYVGKKz2Y66sop+A1n5DMGt0EPaYSUz5mDTmhGyKe0g==}
+  react-native-background-fetch@4.5.0:
+    resolution: {integrity: sha512-aVGqltqzF9LAYzc8wN7LT3dWrhI/ZdNXsWlYQy/httD1uM2sls+5lgfGtqyqXlhZtcIC7F2gEnOAkdOC6SnTrQ==}
     peerDependencies:
       '@expo/config-plugins': '>=10.0.0'
     peerDependenciesMeta:
@@ -10324,7 +10324,7 @@ snapshots:
 
   react-is@19.3.1: {}
 
-  react-native-background-fetch@4.4.2(@expo/config-plugins@56.0.17(supports-color@8.1.1)(typescript@6.0.3)):
+  react-native-background-fetch@4.5.0(@expo/config-plugins@56.0.17(supports-color@8.1.1)(typescript@6.0.3)):
     dependencies:
       '@transistorsoft/background-fetch-types': 1.0.1
     optionalDependencies:
