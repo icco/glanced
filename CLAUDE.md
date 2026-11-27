@@ -4,10 +4,11 @@ Glanced: React Native Android app and home screen widget for Analog-style task c
 
 ## Commands
 
-- `npm test` (Jest), `npm run lint` (ESLint 8)
-- `npm start` (Metro), `npm run android`
+- `pnpm install` (pnpm 12, hoisted `node_modules`, see `pnpm-workspace.yaml`); `patches/` is applied by patch-package on postinstall
+- `pnpm test` (Jest), `pnpm lint` (ESLint 8)
+- `pnpm start` (Metro), `pnpm android`
 - `cd android && ./gradlew :app:testDebugUnitTest` for Kotlin tests
-- After changing dependencies: `npm run licenses:js` and `cd android && ./gradlew :app:exportLibraryDefinitions`; CI fails when `src/about/` is stale
+- After changing dependencies: `pnpm licenses:js` and `cd android && ./gradlew :app:exportLibraryDefinitions`; CI fails when `src/about/` is stale
 
 ## Architecture
 
