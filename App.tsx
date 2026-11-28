@@ -100,7 +100,7 @@ function Shell({ db }: { db: Db }) {
   const [page, setPage] = useState<SettingsPage | null>(null);
 
   useEffect(() => {
-    const open = (url: string | null) => {
+    const open = (url: string | null | undefined) => {
       const parsed = url ? parseDeepLink(url) : null;
       if (!parsed) {
         return;

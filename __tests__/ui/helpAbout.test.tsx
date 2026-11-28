@@ -48,7 +48,7 @@ test('gearLeavesSubpage', async () => {
 });
 
 test('hardwareBackLeavesSubpage', async () => {
-  const handlers: (() => boolean | null | undefined)[] = [];
+  const handlers: Parameters<typeof BackHandler.addEventListener>[1][] = [];
   const remove = jest.fn();
   const spy = jest
     .spyOn(BackHandler, 'addEventListener')
@@ -62,7 +62,10 @@ test('hardwareBackLeavesSubpage', async () => {
   await press(r, 'settings-help');
   let handled: boolean | null | undefined;
   await actAsync(() => {
-    handled = handlers[handlers.length - 1]();
+    handled = handlers[handlers.length - 1]({
+      type: 'hardwareBackPress',
+      timeStamp: 0,
+    });
   });
   expect(handled).toBe(true);
   expect(hasTestId(r, 'settings-help')).toBe(true);
