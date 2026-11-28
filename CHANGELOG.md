@@ -1,3 +1,9 @@
+## [2.1.1](https://github.com/icco/glanced/compare/v2.1.0...v2.1.1) (2026-11-28)
+
+### Bug Fixes
+
+* **deps:** patch security alerts and correct docs ([#43](https://github.com/icco/glanced/issues/43)) ([5722dda](https://github.com/icco/glanced/commit/5722dda9100225c0073ecf7db7a04ad52432ac10))
+
 ## [2.1.0](https://github.com/icco/glanced/compare/v2.0.0...v2.1.0) (2026-11-27)
 
 ### Features
