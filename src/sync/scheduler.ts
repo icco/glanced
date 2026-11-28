@@ -50,7 +50,9 @@ export function startSync(db: Db): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   setWriteListener(() => {
     clearTimeout(timer);
-    timer = setTimeout(() => syncNow(db).catch(report), WRITE_DEBOUNCE_MS);
+    timer = setTimeout(() => {
+      syncNow(db).catch(report);
+    }, WRITE_DEBOUNCE_MS);
   });
   const sub = AppState.addEventListener('change', state => {
     if (state === 'active') {
@@ -64,9 +66,10 @@ export function startSync(db: Db): () => void {
       startOnBoot: true,
       enableHeadless: true,
     },
-    async taskId => {
-      await syncNow(db).catch(report);
-      BackgroundFetch.finish(taskId);
+    taskId => {
+      void syncNow(db)
+        .catch(report)
+        .then(() => BackgroundFetch.finish(taskId));
     },
     taskId => BackgroundFetch.finish(taskId),
   ).catch(report);

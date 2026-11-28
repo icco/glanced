@@ -73,8 +73,8 @@ export function LineRow({
           value={draft}
           editable={!saving}
           onChangeText={setDraft}
-          onBlur={finish}
-          onSubmitEditing={finish}
+          onBlur={() => void finish()}
+          onSubmitEditing={() => void finish()}
           returnKeyType="done"
         />
       ) : (

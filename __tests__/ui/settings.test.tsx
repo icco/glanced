@@ -1,24 +1,34 @@
 import React from 'react';
-import { act } from 'react-test-renderer';
 import { memoryDb } from '../helpers/memoryDb';
 import { Root } from '../../App';
-import { allText, byTestId, cleanup, flush, press, render } from './helpers';
+import {
+  actAsync,
+  allText,
+  byTestId,
+  cleanup,
+  flush,
+  handler,
+  press,
+  render,
+} from './helpers';
 
 afterEach(cleanup);
 
 test('signInErrorStaysVisible', async () => {
-  const fetchMock = jest.fn(async () => ({
-    ok: false,
-    status: 401,
-    json: async () => ({}),
-    text: async () => '',
-  }));
-  (global as any).fetch = fetchMock;
+  const fetchMock = jest.fn<Promise<Response>, Parameters<typeof fetch>>(() =>
+    Promise.resolve({
+      ok: false,
+      status: 401,
+      json: () => Promise.resolve({}),
+      text: () => Promise.resolve(''),
+    } as Response),
+  );
+  globalThis.fetch = fetchMock;
   const r = await render(<Root db={memoryDb()} />);
   await press(r, 'tab-settings');
-  await act(async () => {
-    byTestId(r, 'settings-email').props.onChangeText('ada@example.com');
-    byTestId(r, 'settings-password').props.onChangeText('wrong password');
+  await actAsync(() => {
+    handler(r, 'settings-email', 'onChangeText')('ada@example.com');
+    handler(r, 'settings-password', 'onChangeText')('wrong password');
   });
   await press(r, 'settings-signin');
   await flush();
@@ -27,44 +37,45 @@ test('signInErrorStaysVisible', async () => {
 });
 
 test('signOutUsesStoredServer', async () => {
-  const Keychain = require('react-native-keychain');
+  const Keychain = jest.requireMock<{ getGenericPassword: jest.Mock }>(
+    'react-native-keychain',
+  );
   Keychain.getGenericPassword.mockResolvedValue({ password: 'tok' });
   const db = memoryDb();
   await db.execute(
     "INSERT INTO meta (key, value) VALUES ('api_base_url', 'https://glanced.example')",
   );
-  const fetchMock = jest.fn(async () => ({
-    ok: true,
-    status: 204,
-    json: async () => ({}),
-    text: async () => '',
-  }));
-  (global as any).fetch = fetchMock;
+  const fetchMock = jest.fn<Promise<Response>, Parameters<typeof fetch>>(() =>
+    Promise.resolve({
+      ok: true,
+      status: 204,
+      json: () => Promise.resolve({}),
+      text: () => Promise.resolve(''),
+    } as Response),
+  );
+  globalThis.fetch = fetchMock;
   const r = await render(<Root db={db} />);
   await press(r, 'tab-settings');
-  await act(async () => {
-    byTestId(r, 'settings-url').props.onChangeText('https://evil.example');
+  await actAsync(() => {
+    handler(r, 'settings-url', 'onChangeText')('https://evil.example');
   });
   await press(r, 'settings-signout');
-  const urls = fetchMock.mock.calls.map((c: any) => c[0]);
+  const urls = fetchMock.mock.calls.map(c => c[0] as string);
   expect(urls).toContain('https://glanced.example/v1/auth/logout');
-  expect(urls.some((u: string) => u.startsWith('https://evil.example'))).toBe(
-    false,
-  );
+  expect(urls.some(u => u.startsWith('https://evil.example'))).toBe(false);
   Keychain.getGenericPassword.mockResolvedValue(false);
 });
 
 test('createAccountOpensSignupOnTypedServer', async () => {
-  const { Linking } = require('react-native');
-  (Linking.openURL as jest.Mock).mockResolvedValueOnce(true);
+  const { Linking } =
+    jest.requireActual<typeof import('react-native')>('react-native');
+  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValueOnce();
   const r = await render(<Root db={memoryDb()} />);
   await press(r, 'tab-settings');
-  await act(async () => {
-    byTestId(r, 'settings-url').props.onChangeText('https://glanced.example/ ');
+  await actAsync(() => {
+    handler(r, 'settings-url', 'onChangeText')('https://glanced.example/ ');
   });
   await press(r, 'settings-signup');
-  expect(Linking.openURL).toHaveBeenCalledWith(
-    'https://glanced.example/signup',
-  );
+  expect(openURL).toHaveBeenCalledWith('https://glanced.example/signup');
   expect(byTestId(r, 'settings-signup').props.accessibilityRole).toBe('link');
 });

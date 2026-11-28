@@ -58,17 +58,26 @@ export function SettingsScreen({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(async () => {
-    setUrl(await apiBaseUrl(db));
-    setSignedIn(!!(await getToken()));
-    setLastSync(await getMeta(db, 'last_sync_at'));
-    setError(await getMeta(db, 'last_sync_error'));
-  }, [db]);
+  const load = useCallback(
+    () =>
+      Promise.all([
+        apiBaseUrl(db),
+        getToken(),
+        getMeta(db, 'last_sync_at'),
+        getMeta(db, 'last_sync_error'),
+      ]).then(([u, token, synced, err]) => {
+        setUrl(u);
+        setSignedIn(!!token);
+        setLastSync(synced);
+        setError(err);
+      }),
+    [db],
+  );
 
   useEffect(() => {
-    load();
+    void load();
     return subscribeDataChanged(() => {
-      load();
+      void load();
     });
   }, [load]);
 
@@ -93,7 +102,7 @@ export function SettingsScreen({
   };
 
   const signIn = () =>
-    act(async () => {
+    void act(async () => {
       await setMeta(db, 'api_base_url', url.trim());
       await setSyncIdentity(db, url, email);
       const token = await createApi(url.trim()).login(email.trim(), password);
@@ -103,7 +112,7 @@ export function SettingsScreen({
     });
 
   const signOut = () =>
-    act(async () => {
+    void act(async () => {
       const token = await getToken();
       await clearToken();
       if (token) {
@@ -159,7 +168,7 @@ export function SettingsScreen({
             style={styles.button}
             disabled={busy}
             onPress={() =>
-              act(async () => {
+              void act(async () => {
                 await syncNow(db);
               })
             }

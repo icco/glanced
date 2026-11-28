@@ -64,9 +64,17 @@ export function CardScreen({
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  useEffect(() => {
-    if (!loaded || !isCurrentToday || lines.length > 0) {
+  const canCarry = loaded && isCurrentToday && lines.length === 0;
+  const [couldCarry, setCouldCarry] = useState(canCarry);
+  if (canCarry !== couldCarry) {
+    setCouldCarry(canCarry);
+    if (!canCarry) {
       setCarry(null);
+    }
+  }
+
+  useEffect(() => {
+    if (!canCarry) {
       return;
     }
     let cancelled = false;
@@ -86,15 +94,7 @@ export function CardScreen({
     return () => {
       cancelled = true;
     };
-  }, [
-    db,
-    loaded,
-    isCurrentToday,
-    lines.length,
-    today,
-    carryoverRequested,
-    fail,
-  ]);
+  }, [db, canCarry, today, carryoverRequested, fail]);
 
   const run = (p: Promise<unknown>) => {
     p.catch(fail);

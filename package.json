@@ -1,6 +1,6 @@
 {
   "name": "glanced",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "scripts": {
     "postinstall": "patch-package",
@@ -25,11 +25,12 @@
   "devDependencies": {
     "@babel/core": "^7.29.13",
     "@babel/runtime": "^7.29.15",
+    "@eslint-react/eslint-plugin": "^5.30.6",
+    "@eslint/js": "^10.0.1",
     "@react-native-community/cli": "21.0.0",
     "@react-native-community/cli-platform-android": "21.0.0",
     "@react-native-community/cli-platform-ios": "21.0.0",
     "@react-native/babel-preset": "0.88.1",
-    "@react-native/eslint-config": "0.88.1",
     "@react-native/jest-preset": "0.88.1",
     "@react-native/metro-config": "0.88.1",
     "@react-native/typescript-config": "0.88.1",
@@ -38,14 +39,17 @@
     "@types/react": "^19.3.3",
     "@types/react-test-renderer": "^19.3.1",
     "babel-preset-expo": "~58.0.27",
-    "eslint": "^8.57.1",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "jest": "^30.5.2",
     "license-checker-rseidelsohn": "^5.0.1",
     "patch-package": "^8.0.1",
     "prettier": "^3.10.1",
     "react-test-renderer": "19.3.1",
     "spdx-license-list": "^6.12.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
   },
   "engines": {
     "node": "^26.0.0"
