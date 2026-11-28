@@ -1,11 +1,17 @@
 import React from 'react';
 import { BackHandler } from 'react-native';
-import { act } from 'react-test-renderer';
 import { version } from '../../package.json';
 import { Root } from '../../App';
 import { glyphs } from '../../src/ui/SignalDot';
 import { memoryDb } from '../helpers/memoryDb';
-import { allText, cleanup, hasTestId, press, render } from './helpers';
+import {
+  actAsync,
+  allText,
+  cleanup,
+  hasTestId,
+  press,
+  render,
+} from './helpers';
 
 afterEach(cleanup);
 
@@ -55,7 +61,7 @@ test('hardwareBackLeavesSubpage', async () => {
   expect(handlers).toHaveLength(0);
   await press(r, 'settings-help');
   let handled: boolean | null | undefined;
-  await act(async () => {
+  await actAsync(() => {
     handled = handlers[handlers.length - 1]();
   });
   expect(handled).toBe(true);

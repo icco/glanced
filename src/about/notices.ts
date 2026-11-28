@@ -54,5 +54,5 @@ export function notices(js: JsNotice[], android: AboutLibraries): Notice[] {
 }
 
 export function allNotices(): Notice[] {
-  return notices(jsJson as JsNotice[], androidJson as AboutLibraries);
+  return notices(jsJson, androidJson);
 }

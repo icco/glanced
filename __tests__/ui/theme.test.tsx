@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 import { memoryDb } from '../helpers/memoryDb';
 import { Root } from '../../App';
 import { byTestId, cleanup, press, render } from './helpers';
@@ -7,11 +8,12 @@ import { byTestId, cleanup, press, render } from './helpers';
 afterEach(cleanup);
 
 function bg(r: Awaited<ReturnType<typeof render>>, id: string) {
-  return StyleSheet.flatten(byTestId(r, id).props.style).backgroundColor;
+  return StyleSheet.flatten(byTestId(r, id).props.style as StyleProp<ViewStyle>)
+    .backgroundColor;
 }
 
 function withScheme(scheme: 'light' | 'dark') {
-  const RN = require('react-native');
+  const RN = jest.requireActual<typeof import('react-native')>('react-native');
   return jest.spyOn(RN, 'useColorScheme').mockReturnValue(scheme);
 }
 
@@ -38,9 +40,9 @@ test('lightOverrideBeatsPhoneDark', async () => {
 });
 
 test('appearanceSettingSwitchesAndPersists', async () => {
-  const NativeGlanced = jest.requireMock<any>(
-    '../../specs/NativeGlanced',
-  ).default;
+  const NativeGlanced = jest.requireMock<{
+    default: { refreshWidgets: jest.Mock };
+  }>('../../specs/NativeGlanced').default;
   const spy = withScheme('light');
   try {
     const db = memoryDb();
@@ -61,7 +63,8 @@ test('appearanceSettingSwitchesAndPersists', async () => {
 });
 
 test('overrideAppliesToNativeAppearance', async () => {
-  const { Appearance } = require('react-native');
+  const { Appearance } =
+    jest.requireActual<typeof import('react-native')>('react-native');
   const spy = jest
     .spyOn(Appearance, 'setColorScheme')
     .mockImplementation(() => {});

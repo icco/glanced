@@ -9,27 +9,31 @@ import type { Db } from '../db/types';
 export function useCardData(db: Db, cardId: string) {
   const [card, setCard] = useState<Card | null>(null);
   const [lines, setLines] = useState<Line[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const [loadedFor, setLoadedFor] = useState<{ db: Db; cardId: string } | null>(
+    null,
+  );
+  const loaded = loadedFor?.db === db && loadedFor.cardId === cardId;
 
-  const reload = useCallback(async () => {
-    const [c, l] = await Promise.all([
-      getCard(db, cardId),
-      listLines(db, cardId),
-    ]);
-    setCard(c);
-    setLines(l);
-    setLoaded(true);
-  }, [db, cardId]);
+  const reload = useCallback(
+    () =>
+      Promise.all([getCard(db, cardId), listLines(db, cardId)]).then(
+        ([c, l]) => {
+          setCard(c);
+          setLines(l);
+          setLoadedFor({ db, cardId });
+        },
+      ),
+    [db, cardId],
+  );
 
   useEffect(() => {
-    setLoaded(false);
-    reload();
+    void reload();
     const off = subscribeDataChanged(() => {
-      reload();
+      void reload();
     });
     const sub = AppState.addEventListener('change', s => {
       if (s === 'active') {
-        reload();
+        void reload();
       }
     });
     return () => {

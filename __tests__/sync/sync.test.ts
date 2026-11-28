@@ -11,21 +11,31 @@ jest.mock('../../src/sync/auth', () => ({
   clearToken: jest.fn(() => Promise.resolve()),
 }));
 
-type Call = { method: string; url: string; body?: any };
+type PushBody = {
+  device_id: string;
+  cards: { id: string }[];
+  lines: { id: string }[];
+};
+type Call = { method: string; url: string; body?: PushBody };
 
 function fakeServer(
-  opts: { pushStatus?: (n: number) => number; pages?: any[] } = {},
+  opts: { pushStatus?: (n: number) => number; pages?: unknown[] } = {},
 ) {
   const calls: Call[] = [];
   let pushes = 0;
   let pulls = 0;
-  const fetchFn = jest.fn(async (url: string, init: any = {}) => {
+  const respond = (url: string, init: RequestInit = {}): Response => {
     const method = init.method ?? 'GET';
-    const body = init.body ? JSON.parse(init.body) : undefined;
+    const body = init.body
+      ? (JSON.parse(init.body as string) as PushBody)
+      : undefined;
     calls.push({ method, url, body });
     let status = 200;
-    let out: any = {};
+    let out: unknown = {};
     if (url.includes('/v1/sync/push')) {
+      if (!body) {
+        throw new Error('push without body');
+      }
       pushes++;
       status = opts.pushStatus?.(pushes) ?? 200;
       out = { accepted: body.cards.length + body.lines.length };
@@ -39,14 +49,21 @@ function fakeServer(
     return {
       ok: status >= 200 && status < 300,
       status,
-      json: async () => out,
-      text: async () => JSON.stringify(out),
+      json: () => Promise.resolve(out),
+      text: () => Promise.resolve(JSON.stringify(out)),
     } as Response;
-  });
+  };
+  const fetchFn = jest.fn(
+    (url: string, init?: RequestInit) =>
+      new Promise<Response>(resolve => resolve(respond(url, init))),
+  );
   return {
     calls,
     fetchFn,
-    api: createApi('https://glanced.example', fetchFn as any),
+    api: createApi(
+      'https://glanced.example',
+      fetchFn as unknown as typeof fetch,
+    ),
   };
 }
 
@@ -84,8 +101,8 @@ test('pushesInBatchesOf200', async () => {
   const { calls, api } = fakeServer();
   const out = await runSync(db, api, 'tok');
   const pushes = calls.filter(c => c.url.includes('push'));
-  expect(pushes.map(p => p.body.lines.length)).toEqual([200, 200, 50]);
-  expect(pushes[0].body.device_id).toBe('device-alice');
+  expect(pushes.map(p => p.body?.lines.length)).toEqual([200, 200, 50]);
+  expect(pushes[0].body?.device_id).toBe('device-alice');
   expect(out.pushed).toBe(450);
   expect(await outboxCount(db)).toBe(0);
 });
@@ -95,7 +112,9 @@ test('pushSendsBearerToken', async () => {
   await seedOutbox(db, 1);
   const { fetchFn, api } = fakeServer();
   await runSync(db, api, 'tok');
-  expect(fetchFn.mock.calls[0][1].headers.Authorization).toBe('Bearer tok');
+  expect(
+    (fetchFn.mock.calls[0][1]?.headers as Record<string, string>).Authorization,
+  ).toBe('Bearer tok');
 });
 
 test('pushFailureKeepsOutbox', async () => {
@@ -125,11 +144,7 @@ test('crashBetweenPushAndDeleteRepushes', async () => {
   const second = fakeServer();
   await runSync(flaky, second.api, 'tok');
   const pushed = second.calls.filter(c => c.url.includes('push'));
-  expect(pushed[0].body.lines.map((l: any) => l.id)).toEqual([
-    'l0',
-    'l1',
-    'l2',
-  ]);
+  expect(pushed[0].body?.lines.map(l => l.id)).toEqual(['l0', 'l1', 'l2']);
   expect(await outboxCount(db)).toBe(0);
 });
 
@@ -195,18 +210,17 @@ test('concurrentRunSyncSharesPromise', async () => {
 });
 
 test('loginReturnsToken', async () => {
-  const fetchFn = jest.fn(
-    async () =>
-      ({
-        ok: true,
-        status: 200,
-        json: async () => ({ token: 't1' }),
-        text: async () => '',
-      }) as unknown as Response,
+  const fetchFn = jest.fn<Promise<Response>, Parameters<typeof fetch>>(() =>
+    Promise.resolve({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ token: 't1' }),
+      text: () => Promise.resolve(''),
+    } as unknown as Response),
   );
-  const api = createApi('https://glanced.example/', fetchFn as any);
+  const api = createApi('https://glanced.example/', fetchFn);
   await expect(api.login('ada@example.com', 'pw')).resolves.toBe('t1');
-  expect((fetchFn.mock.calls[0] as any)[0]).toBe(
+  expect(fetchFn.mock.calls[0][0]).toBe(
     'https://glanced.example/v1/auth/login',
   );
 });
