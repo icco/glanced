@@ -1,3 +1,9 @@
+## [2.1.2](https://github.com/icco/glanced/compare/v2.1.1...v2.1.2) (2026-11-28)
+
+### Bug Fixes
+
+* **deps:** override minimatch, glob and zod past advisories ([#49](https://github.com/icco/glanced/issues/49)) ([bb4740d](https://github.com/icco/glanced/commit/bb4740d8f1de81998f950597b857db35186f9d50)), closes [#43](https://github.com/icco/glanced/issues/43)
+
 ## [2.1.1](https://github.com/icco/glanced/compare/v2.1.0...v2.1.1) (2026-11-28)
 
 ### Bug Fixes
