@@ -13,6 +13,7 @@ const spdx: Record<
 
 const meta = 'Copyright (c) Meta Platforms, Inc. and affiliates.';
 const copyrights: Record<string, string> = {
+  '@react-native/asset-utils': meta,
   '@react-native/assets-registry': meta,
   '@react-native/js-polyfills': meta,
   '@react-native/normalize-colors': meta,
@@ -49,9 +50,13 @@ function bundledPackageDirs(): Set<string> {
       ],
       { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] },
     );
-    const { sources } = JSON.parse(readFileSync(map, 'utf8')) as {
-      sources: string[];
+    type SourceMap = {
+      sources?: string[];
+      sections?: { map: SourceMap }[];
     };
+    const flatten = (m: SourceMap): string[] =>
+      m.sources ?? (m.sections ?? []).flatMap(s => flatten(s.map));
+    const sources = flatten(JSON.parse(readFileSync(map, 'utf8')));
     const dirs = new Set<string>();
     for (const source of sources) {
       const abs = resolve(root, source);
@@ -97,9 +102,18 @@ function check(): Promise<Checked[]> {
   });
 }
 
-const dirs = bundledPackageDirs();
-const found = (await check()).filter(p => dirs.has(p.path));
-const missing = [...dirs].filter(d => !found.some(p => p.path === d));
+const id = (p: { name: string; version: string }) => `${p.name}@${p.version}`;
+// license-checker keeps one path per name@version, so match bundled copies by id.
+const bundled = new Map(
+  [...bundledPackageDirs()].map(d => {
+    const pkg = JSON.parse(readFileSync(join(d, 'package.json'), 'utf8'));
+    return [id(pkg), d] as const;
+  }),
+);
+const found = (await check()).filter(p => bundled.has(id(p)));
+const missing = [...bundled]
+  .filter(([key]) => !found.some(p => id(p) === key))
+  .map(([, d]) => d);
 if (missing.length) {
   throw new Error(
     `no license data for bundled packages: ${missing.join(', ')}`,

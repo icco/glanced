@@ -69,7 +69,7 @@ test('signOutUsesStoredServer', async () => {
 test('createAccountOpensSignupOnTypedServer', async () => {
   const { Linking } =
     jest.requireActual<typeof import('react-native')>('react-native');
-  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValueOnce(true);
+  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValueOnce();
   const r = await render(<Root db={memoryDb()} />);
   await press(r, 'tab-settings');
   await actAsync(() => {

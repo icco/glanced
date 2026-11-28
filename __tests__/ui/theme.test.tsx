@@ -9,7 +9,7 @@ afterEach(cleanup);
 
 function bg(r: Awaited<ReturnType<typeof render>>, id: string) {
   return StyleSheet.flatten(byTestId(r, id).props.style as StyleProp<ViewStyle>)
-    .backgroundColor;
+    ?.backgroundColor;
 }
 
 function withScheme(scheme: 'light' | 'dark') {
