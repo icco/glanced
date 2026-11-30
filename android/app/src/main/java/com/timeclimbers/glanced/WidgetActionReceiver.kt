@@ -22,7 +22,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
         .start()
   }
 
-  private fun handle(context: Context, intent: Intent) {
+  internal fun handle(context: Context, intent: Intent) {
     when (intent.action) {
       ACTION_TAB -> {
         val widgetId = intent.getIntExtra(EXTRA_WIDGET_ID, -1)
