@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import expo.modules.notifications.service.delegates.ExpoSchedulingDelegate
 
 class WidgetActionReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
@@ -34,6 +35,10 @@ class WidgetActionReceiver : BroadcastReceiver() {
         WidgetStore.cycleSignal(db, lineId, System.currentTimeMillis(), GlancedDb.deviceId(db))
       }
       else -> {
+        if (intent.action == Intent.ACTION_TIMEZONE_CHANGED) {
+          // expo-notifications sets each daily alarm at a fixed instant and only works out the next one after it fires.
+          ExpoSchedulingDelegate(context).setupScheduledNotifications()
+        }
         MidnightScheduler.schedule(context)
       }
     }
