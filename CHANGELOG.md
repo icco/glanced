@@ -1,3 +1,9 @@
+## [2.1.3](https://github.com/icco/glanced/compare/v2.1.2...v2.1.3) (2026-12-01)
+
+### Bug Fixes
+
+* reschedule reminders when the phone changes time zone ([#52](https://github.com/icco/glanced/issues/52)) ([44108df](https://github.com/icco/glanced/commit/44108dfd1e9c3fa86b34cdd69c2b774134ec1b3a))
+
 ## [2.1.2](https://github.com/icco/glanced/compare/v2.1.1...v2.1.2) (2026-11-28)
 
 ### Bug Fixes
