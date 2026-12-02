@@ -15,7 +15,7 @@
 - Create the repo with `gh repo create icco/glanced-web --public --template icco/nextjs-template --clone` from `~/Projects`. After the template's first commit, work in `~/Projects/.worktrees/glanced-web-ui` on branch `feat/web-ui` and open a draft PR after the first commit there; title `feat: add the glanced web ui`.
 - Follow the template's `AGENTS.md`: two spaces, double quotes, no semicolons, server components by default, `pnpm check`, `pnpm build`, `pnpm test:smoke` before each commit.
 - `LINES_PER_CARD = 10`. Card ids are `next`, `someday`, and `today:YYYY-MM-DD`.
-- Signal glyphs and labels are copied from glanced `src/ui/SignalDot.tsx` (`glyphs`, `signalLabels`): empty `○` "To do", half `◐` "In progress", done `●` "Done", delegated `→` "Delegated to someone else", migrated `»` "Carried over to a later day".
+- Signal glyphs and labels are copied from glanced `src/ui/SignalDot.tsx` (`glyphs`, `signalLabels`): empty `U+25CB` "To do", half `U+25D0` "In progress", done `U+25CF` "Done", delegated `U+2192` "Delegated to someone else", migrated `U+00BB` "Carried over to a later day".
 - Signal cycle: `empty` to `half` to `done` to `empty`. `delegated` and `migrated` don't cycle.
 - Rating: clicking dot `n` sets `n`, or `n - 1` if the rating is already `n`.
 - Saving an existing line with empty text deletes it. Saving an empty slot with empty text does nothing.
