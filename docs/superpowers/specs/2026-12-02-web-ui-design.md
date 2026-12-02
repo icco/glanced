@@ -74,12 +74,11 @@ glanced-web runs as a new service in mist's `docker-compose.yml`, from `ghcr.io/
 
 The phone's `src/cards/repo.ts` and `src/cards/day.ts` are the source of truth for the rules, and the Go code matches them:
 
-- Lines list in order of `position`, `updated_at`, `id`. Positions 10 and up are overflow.
+- Lines list in order of `position`, `updated_at`, `id`. Positions 10 and up are overflow. Two live lines can share a position after two devices sync. Reads return them as stored, and the web resolves them for display (see Board).
 - A full card (no free slot from 0 to 9) rejects an add or move with `409`.
 - Reads never create cards. A Today card that doesn't exist yet comes back empty with rating 0. Writes create cards on demand with the deterministic ids `today:YYYY-MM-DD`, `next`, and `someday`, and the routes reject any other id.
 - Carry-over skips lines that are deleted or no longer `empty` or `half`. Running it twice, or after a phone already carried over and synced, copies nothing new. It runs in one transaction, and a full Today card fails the whole request with `409`.
-- Clicking the signal cycles `empty`, `half`, `done`, `empty`. `delegated` and `migrated` don't cycle. Mark delegated sets `delegated`.
-- Rating dot `n` sets the rating to `n`, or to `n - 1` if the rating is already `n`.
+- Signal and rating writes take explicit values. A client may set `empty`, `half`, `done`, or `delegated`, and a rating from 0 to 3.
 
 Every write runs in a transaction, sets `updated_at` to the server clock in milliseconds and `device_id` to `web`, and stores rows through the same path as push so each row takes a new `server_seq`. Phones then pull web edits like any other device's. The web edit wins against any phone edit with an older `updated_at`, the same last-write-wins rule two phones already follow.
 
@@ -113,9 +112,10 @@ Every write runs in a transaction, sets `updated_at` to the server clock in mill
 
 - Three daisyUI cards with 10 numbered rows each. In a narrow window the cards stack in one column.
 - Each row shows its number, the signal symbol, and the text. Signals use the phone's glyphs and labels from `glyphs` and `signalLabels` in `src/ui/SignalDot.tsx`, in daisyUI colors.
-- Clicking a signal cycles it. Clicking the text, or an empty row, edits in place. Enter saves and Escape cancels.
+- Clicking a signal cycles it `empty`, `half`, `done`, `empty`, and glanced-web sends the result. `delegated` and `migrated` don't cycle. Clicking the text, or an empty row, edits in place. Enter saves and Escape cancels. Saving a line with its text cleared deletes it.
 - Each line has a menu with Mark delegated, Move to each of the other two cards, and Delete. A full target card shows as disabled. Delete takes effect at once with no confirmation and no undo, as on the phone.
-- Overflow lines appear below row 10.
+- Lines at position 10 and up appear below row 10. When two live lines share a position, the web follows the phone's `resolveCollisions` in `src/sync/apply.ts` for display only: the line that sorts first keeps the row, and the other shows in the first free row, or below row 10 if none is free. The phone writes the real fix on its next sync.
+- Today's rating dots: clicking dot `n` sets the rating to `n`, or to `n - 1` if the rating is already `n`.
 - Today's header shows the weekday, date, and three rating dots.
 
 ### Carry-over
@@ -157,7 +157,6 @@ Past Today cards, newest first, one row each with the date, "N/M done", and the 
 ## Calls made without asking
 
 - Carry-over on the server is safe to repeat.
-- The browser supplies today's date.
 - Delete matches the phone, with no confirmation or undo.
 - The keyboard map above, including `0` to `3` for the rating.
 - Server-side writes use `device_id` `web` and the server clock.
@@ -165,6 +164,9 @@ Past Today cards, newest first, one row each with the date, "N/M done", and the 
 - Carry-over dismissal is per browser.
 - `/healthz` on the public host stays with glanced-api.
 - Privacy and terms adapted from etu-web.
+- Signal cycling, the rating toggle, and clear-to-delete live in glanced-web, which sends explicit values to the API. Slot, full-card, move, and carry-over rules live on the server.
+- Lines that share a slot are resolved for display only, without a server write.
+- The browser supplies the time zone (the `glanced_tz` cookie), and the server computes the date from it on every request.
 
 ## Builder's calls
 

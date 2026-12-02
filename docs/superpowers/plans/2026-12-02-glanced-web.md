@@ -83,7 +83,7 @@ export const glyphs: Record<Signal, string>
 export const signalLabels: Record<Signal, string>
 export function cardId(kind: Kind, date?: string): string
 export function nextSignal(s: Signal): Signal
-export function slots(lines: Line[]): { rows: (Line | null)[]; overflow: Line[] } // rows has length 10, indexed by position
+export function slots(lines: Line[]): { rows: (Line | null)[]; overflow: Line[] } // rows has length 10; see below
 export function ratingAfterClick(n: 1 | 2 | 3, current: number): 0 | 1 | 2 | 3
 export function moveTargets(currentCardId: string, today: string): { id: string; label: string }[]
 export function isFull(lines: Line[]): boolean
@@ -91,9 +91,11 @@ export function isFull(lines: Line[]): boolean
 
 `moveTargets` lists Today (`today:<today>`), Next, and Someday, in that order, minus `currentCardId`, as the phone's `LineMenu` does.
 
+`slots` mirrors the phone's `resolveCollisions` in glanced `src/sync/apply.ts` for display only. Sort lines by `position`, `updated_at`, `id`. The first line at each position 0 to 9 takes that row. Each later line at a taken position takes the first free row from 0 to 9, or goes to `overflow` when none is free. Lines at 10 and up go to `overflow` in sorted order. `isFull` is true when every row is non-null after `slots`.
+
 - Produces in `src/lib/today.ts`: `export const TZ_COOKIE = "glanced_tz"`, `export function localDate(now: Date, timeZone: string): string` (YYYY-MM-DD via `Intl.DateTimeFormat("en-CA", { timeZone })`), `export function validTimeZone(tz: string | undefined): string | null`.
 
-- [ ] **Step 1: Write the failing tests.** `model.test.ts`: `nextSignal` covers all five signals; `slots` puts positions 0, 3, and 9 in rows and 12 in overflow; `ratingAfterClick(2, 2) === 1`, `ratingAfterClick(1, 1) === 0`, `ratingAfterClick(3, 0) === 3`; `moveTargets("next", "2026-12-02")` is Today then Someday; `moveTargets("today:2026-11-30", "2026-12-02")` includes `today:2026-12-02`; `isFull` is true at ten live lines in 0 to 9. `today.test.ts`: `localDate(new Date("2026-12-02T23:30:00Z"), "America/New_York") === "2026-12-02"`, the same instant in `"Asia/Tokyo"` is `"2026-12-03"`, and `validTimeZone("Not/AZone")` is null.
+- [ ] **Step 1: Write the failing tests.** `model.test.ts`: `nextSignal` covers all five signals; `slots` puts positions 0, 3, and 9 in rows and 12 in overflow; on an otherwise empty card, two lines at 2 with `updated_at` 100 and 200 put the 100 line in row 2 and the 200 line in row 0 (the first free row); the same tie on `updated_at` is broken by `id`; ten lines at 0 to 9 plus a second line at 4 put the extra line in overflow; `ratingAfterClick(2, 2) === 1`, `ratingAfterClick(1, 1) === 0`, `ratingAfterClick(3, 0) === 3`; `moveTargets("next", "2026-12-02")` is Today then Someday; `moveTargets("today:2026-11-30", "2026-12-02")` includes `today:2026-12-02`; `isFull` is true at ten live lines in 0 to 9. `today.test.ts`: `localDate(new Date("2026-12-02T23:30:00Z"), "America/New_York") === "2026-12-02"`, the same instant in `"Asia/Tokyo"` is `"2026-12-03"`, and `validTimeZone("Not/AZone")` is null.
 - [ ] **Step 2: Run them and see them fail.** Run `pnpm test`. Expected: FAIL, modules not found.
 - [ ] **Step 3: Implement both modules.**
 - [ ] **Step 4: Run them and see them pass.** Run `pnpm test && pnpm check`. Expected: PASS.
@@ -286,12 +288,13 @@ Routes and bodies are the glanced-api plan's Task 5 table. Path segments go thro
 - Modify in `icco/icco.me`: `mist/docker-compose.yml`
 
 **Interfaces:**
-- Produces: the hosting split from the spec. In `mist/docker-compose.yml`, on the `glanced-api` service, replace `caddy.reverse_proxy` with a named matcher `caddy.@api.path: /v1/* /healthz /signup /login /logout /account /account/*`, `caddy.handle_0: '@api'`, and `caddy.handle_0.reverse_proxy: '{{upstreams 8080}}'`. Add a `glanced-web` service modeled on the `map` service (image `ghcr.io/icco/glanced-web:main`, `networks: [caddy]`, `caddy: glanced.timeclimbers.com`, the same `@badaction` Next-Action guard, `caddy.handle_1.reverse_proxy: '{{upstreams 8080}}'`, `lb_try_duration: 5s`, tracing span, journald logging) with `environment: GLANCED_API_URL: http://glanced-api:8080`.
+- Produces: the hosting split from the spec. In `mist/docker-compose.yml`, on the `glanced-api` service, replace `caddy.reverse_proxy` with a named matcher `caddy.@api.path: /v1/* /healthz /signup /login /logout /account /account/*`, `caddy.handle_0: '@api'`, and `caddy.handle_0.reverse_proxy: '{{upstreams 8080}}'`. Add a `glanced-web` service modeled on the `map` service (image `ghcr.io/icco/glanced-web:main`, `networks: [caddy]`, `caddy: glanced.timeclimbers.com`, `restart`, journald logging, tracing span) with `environment: GLANCED_API_URL: http://glanced-api:8080`. Its routing labels keep the Next-Action guard inside the web's handle, so it never touches `/v1`: `caddy.@badaction.header: Next-Action *`, `caddy.@badaction.not.header_regexp: Next-Action ^[0-9a-f]{40,}$`, `caddy.handle_1.respond: '@badaction 400'`, `caddy.handle_1.reverse_proxy: '{{upstreams 8080}}'`, `caddy.handle_1.reverse_proxy.lb_try_duration: 5s`.
 
 - [ ] **Step 1: Check the standalone image boots.** Build with `docker build --secret id=npm_token,env=NODE_AUTH_TOKEN -t glanced-web .`, run it on 8080 with `GLANCED_API_URL` pointing at the mock, and run `SMOKE_BASE_URL=http://127.0.0.1:8080 pnpm test:smoke`. Expected: "Production smoke checks passed." Stop the container and the mock.
 - [ ] **Step 2: Update the README, commit, push, and mark the PR ready.** `git commit -m "docs: document running glanced-web"`. Don't merge it; Nat merges after glanced-api's routes are live.
 - [ ] **Step 3: Write the hosting change** in a worktree at `~/Projects/.worktrees/icco.me-glanced-web` on branch `feat/glanced-web`. Edit with `yq` and format with `yq -iP .`. Open a draft PR titled `feat(mist): serve glanced-web on glanced.timeclimbers.com`, noting that it must merge after the glanced-api card routes deploy and the first `ghcr.io/icco/glanced-web:main` image exists. Never merge it; it's infrastructure, and Nat merges it.
-- [ ] **Step 4: After Nat merges and the hourly mist update has run, verify.** Don't deploy by hand.
+- [ ] **Step 4: Check the routing before asking for review.** caddy-docker-proxy merges both services' labels into one site. In a scratch directory outside every repo, write a small Go program that feeds the combined labels (with `{{upstreams 8080}}` replaced by `127.0.0.1:18091` for the API and `127.0.0.1:18092` for the web) to `caddyfile.FromLabels` from `github.com/lucaslorentz/caddy-docker-proxy/v2`, then `caddy adapt` the output. The `@api` handle must come before the catch-all handle. Then `caddy run` it on a local port with two stub servers on 18091 and 18092 that each answer with their own name. `/v1/board`, `/healthz`, `/login`, and `/account/password` must reach the API stub; `/`, `/archive`, and `/cards/next` must reach the web stub; a request to `/v1/board` with a bad `Next-Action` header must still reach the API stub. Paste the adapted route order into the PR description, then stop Caddy and the stubs and delete the scratch directory.
+- [ ] **Step 5: After Nat merges and the hourly mist update has run, verify.** Don't deploy by hand.
 
 Run: `curl -s -o /dev/null -w '%{http_code}\n' 'https://glanced.timeclimbers.com/v1/board?date=2026-12-02'`
 Expected: `401` (glanced-api).

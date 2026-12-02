@@ -125,7 +125,7 @@ Reads never create rows. A card that is missing or deleted comes back as a zero 
 
 `TestParseCardID`: table cases. `next` and `someday` give that kind and nil date. `today:2026-12-02` gives kind `today` and date `2026-12-02`. `today:2026-02-30`, `today:`, `today:2026-12-2`, `later`, and `` each give an `*InvalidError`.
 
-`TestGetCardOrdersLines`: lines at positions 3, 0, and 12 (overflow), plus a deleted line at 1. `GetCard` returns positions `[0, 3, 12]`.
+`TestGetCardOrdersLines`: lines at positions 3, 0, and 12 (overflow), a deleted line at 1, and two live lines at 5 with `UpdatedAtMs` 200 and 100. `GetCard` returns positions `[0, 3, 5, 5, 12]`, with the `UpdatedAtMs` 100 line first at 5. Reads return shared positions as stored.
 
 `TestGetCardMissing`: `GetCard(..., "today:2026-12-02")` returns a card with `ID` `today:2026-12-02`, `Kind` `today`, `Date` `2026-12-02`, `CardSignal` 0, and zero lines, and the `cards` table is still empty.
 
