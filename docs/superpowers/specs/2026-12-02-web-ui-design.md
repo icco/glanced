@@ -112,7 +112,7 @@ Every write runs in a transaction, sets `updated_at` to the server clock in mill
 ```
 
 - Three daisyUI cards with 10 numbered rows each. In a narrow window the cards stack in one column.
-- Each row shows its number, the signal symbol, and the text. Signals use the phone's symbols in daisyUI colors: empty circle for to do, half circle for in progress, filled for done, an arrow for delegated, and a struck arrow for migrated.
+- Each row shows its number, the signal symbol, and the text. Signals use the phone's glyphs and labels from `glyphs` and `signalLabels` in `src/ui/SignalDot.tsx`, in daisyUI colors.
 - Clicking a signal cycles it. Clicking the text, or an empty row, edits in place. Enter saves and Escape cancels.
 - Each line has a menu with Mark delegated, Move to each of the other two cards, and Delete. A full target card shows as disabled. Delete takes effect at once with no confirmation and no undo, as on the phone.
 - Overflow lines appear below row 10.
