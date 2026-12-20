@@ -1185,7 +1185,7 @@
         },
         {
             "uniqueId": "com.transistorsoft:tsbackgroundfetch",
-            "artifactVersion": "4.1.1",
+            "artifactVersion": "4.1.2",
             "name": "TSBackgroundFetch",
             "website": "https://github.com/transistorsoft/transistor-background-fetch",
             "licenses": [
