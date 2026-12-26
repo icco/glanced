@@ -14,9 +14,7 @@ const mockedGetToken = getToken as jest.Mock;
 test('syncNowSkipsWithoutToken', async () => {
   mockedGetToken.mockResolvedValue(null);
   const fetchFn = jest.fn();
-  await expect(
-    syncNow(memoryDb(), fetchFn as unknown as typeof fetch),
-  ).resolves.toBeNull();
+  await expect(syncNow(memoryDb(), fetchFn)).resolves.toBeNull();
   expect(fetchFn).not.toHaveBeenCalled();
 });
 
@@ -24,9 +22,7 @@ test('syncNowRecordsLastError', async () => {
   mockedGetToken.mockResolvedValue('tok');
   const db = memoryDb();
   const fetchFn = jest.fn(() => Promise.reject(new Error('offline')));
-  await expect(syncNow(db, fetchFn as unknown as typeof fetch)).rejects.toThrow(
-    'offline',
-  );
+  await expect(syncNow(db, fetchFn)).rejects.toThrow('offline');
   const { rows } = await db.execute(
     "SELECT value FROM meta WHERE key = 'last_sync_error'",
   );
@@ -50,9 +46,7 @@ test('syncNowErrorNotifiesScreens', async () => {
     calls++;
   });
   const fetchFn = jest.fn(() => Promise.reject(new Error('offline')));
-  await expect(
-    syncNow(memoryDb(), fetchFn as unknown as typeof fetch),
-  ).rejects.toThrow('offline');
+  await expect(syncNow(memoryDb(), fetchFn)).rejects.toThrow('offline');
   off();
   expect(calls).toBe(1);
 });

@@ -4,7 +4,7 @@ Glanced: React Native Android app and home screen widget for Analog-style task c
 
 ## Commands
 
-- `pnpm install` (pnpm 12, hoisted `node_modules`, see `pnpm-workspace.yaml`); `patches/` is applied by patch-package on postinstall
+- `pnpm install` (pnpm 12, hoisted `node_modules`, see `pnpm-workspace.yaml`)
 - `pnpm test` (Jest), `pnpm lint` (ESLint 10, `eslint.config.mjs`)
 - `pnpm start` (Metro), `pnpm android`
 - `cd android && ./gradlew :app:testDebugUnitTest` for Kotlin tests
