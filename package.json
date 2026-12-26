@@ -12,7 +12,7 @@
     "licenses:js": "node scripts/licenses.mts"
   },
   "dependencies": {
-    "@react-native-community/datetimepicker": "9.3.0",
+    "@react-native-community/datetimepicker": "9.3.1",
     "expo": "~58.1.5",
     "expo-notifications": "~58.1.12",
     "react": "19.3.1",
