@@ -23,8 +23,6 @@ React Native Android app and home screen widget for Analog-style task cards: a f
 
 ## Run locally
 
-`patches/` upgrades Foojay's toolchain resolver in `@react-native/gradle-plugin` to **1.0.0**. The upstream **0.5.0** resolver references `JvmVendorSpec.IBM_SEMERU`, removed in Gradle 9, and fails before Android configuration on a fresh installation. Remove the patch once a React Native release ships the newer resolver.
-
 ```bash
 npm install -g corepack
 corepack enable

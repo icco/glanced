@@ -3,7 +3,6 @@
   "version": "2.1.5",
   "private": true,
   "scripts": {
-    "postinstall": "patch-package",
     "android": "react-native run-android",
     "ios": "react-native run-ios",
     "lint": "eslint .",
@@ -44,7 +43,6 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "jest": "^30.5.2",
     "license-checker-rseidelsohn": "^5.0.1",
-    "patch-package": "^8.0.1",
     "prettier": "^3.10.3",
     "react-test-renderer": "19.3.1",
     "spdx-license-list": "^6.12.0",
