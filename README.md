@@ -15,10 +15,10 @@ React Native Android app and home screen widget for Analog-style task cards: a f
 
 ## Requirements
 
-- Node.js **26** (satisfies [React Native 0.85 engines](https://www.npmjs.com/package/react-native))
+- Node.js **26** (satisfies [React Native 0.88 engines](https://www.npmjs.com/package/react-native))
 - pnpm **12.31.0**, pinned by `packageManager` in `package.json`; Node 25+ no longer bundles Corepack, so run `npm install -g corepack && corepack enable`
 - **JDK 21** (Temurin recommended) and Android SDK (Android Studio) for local Android builds
-- **Gradle 9.3.1** + **Kotlin 2.1.20**, the versions React Native 0.85 and Expo SDK 56 are released against. Expo's Gradle plugin is built with Kotlin 2.1.20 and does not compile on Gradle 9.5, which bundles Kotlin 2.3.
+- **Gradle 9.4.1** + **Kotlin 2.2.0**, set in the Gradle wrapper and `android/build.gradle`; the Kotlin version matches React Native 0.88
 - **ESLint 10** with a flat config (`eslint.config.mjs`): typescript-eslint type-checked rules, `@eslint-react`, and `eslint-plugin-react-hooks`
 
 ## Run locally
