@@ -206,8 +206,8 @@ importers:
         specifier: 0.88.2
         version: 0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@6.0.3))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1)
       react-native-background-fetch:
-        specifier: 4.5.0
-        version: 4.5.0(@expo/config-plugins@58.0.15(supports-color@8.1.1)(typescript@6.0.3))
+        specifier: 4.5.2
+        version: 4.5.2(@expo/config-plugins@58.0.15(supports-color@8.1.1)(typescript@6.0.3))
       react-native-get-random-values:
         specifier: ^2.1.0
         version: 2.1.0(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native-community/cli@21.0.0(supports-color@8.1.1)(typescript@6.0.3))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))
@@ -4106,8 +4106,8 @@ packages:
   react-is@19.3.1:
     resolution: {integrity: sha512-RRieF6IyxQBkcK6pP8xOHprLTPW6QjRkbGdImtqNme+/hYVwCZkLQLdlZGOhUqXwkS9IEynaGvPJtv6XB/cz0Q==}
 
-  react-native-background-fetch@4.5.0:
-    resolution: {integrity: sha512-aVGqltqzF9LAYzc8wN7LT3dWrhI/ZdNXsWlYQy/httD1uM2sls+5lgfGtqyqXlhZtcIC7F2gEnOAkdOC6SnTrQ==}
+  react-native-background-fetch@4.5.2:
+    resolution: {integrity: sha512-w5npfhrhuIs8yfjvNej3F0MbyB0y9WGVnoK4SMZzQfRRJSLv6tEUJcmy3DQeZUlF/qMkbttrGFGzF0fsVtn7Hw==}
     peerDependencies:
       '@expo/config-plugins': '>=10.0.0'
     peerDependenciesMeta:
@@ -9799,7 +9799,7 @@ snapshots:
 
   react-is@19.3.1: {}
 
-  react-native-background-fetch@4.5.0(@expo/config-plugins@58.0.15(supports-color@8.1.1)(typescript@6.0.3)):
+  react-native-background-fetch@4.5.2(@expo/config-plugins@58.0.15(supports-color@8.1.1)(typescript@6.0.3)):
     dependencies:
       '@transistorsoft/background-fetch-types': 1.0.2
     optionalDependencies:
