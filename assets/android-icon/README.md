@@ -1,13 +1,13 @@
 # Glanced Android icon
 
-A paper task card with one done, one in progress, and one to do line, drawn with the app's own signal dots (● ◐ ○) in card cream `#FAF8F3` on ink `#2B2B2B`. [glanced-web](https://github.com/icco/glanced-web) uses the same artwork for its favicon.
+A paper task card with one done, one in progress, and one to do line, drawn with the app's own signal dots in card cream `#FAF8F3` on ink `#2B2B2B`. [glanced-web](https://github.com/icco/glanced-web) uses the same artwork for its favicon.
 
 ![Launcher shapes and themed variants](preview.png)
 
 ## Assets
 
 - `foreground.svg` and `monochrome.svg`: editable 108 × 108 adaptive-layer sources.
-- `notification.svg`: editable 24 × 24 status bar glyph; it becomes `drawable/ic_notification.xml`, the default notification icon in `AndroidManifest.xml`.
+- `notification.svg`: editable 24x24 status bar glyph; it becomes `drawable/ic_notification.xml`, the default notification icon in `AndroidManifest.xml`.
 - `foreground.png` and `monochrome.png`: transparent 1024 × 1024 layer exports.
 - `icon.svg`: square, full-bleed artwork, framed to match the adaptive launcher crop.
 - `play-store.png`: 512 × 512 RGBA, opaque, square Google Play listing icon. Let Play apply its own rounding.

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108" data-background="#2B2B2B">
-  <title>Glanced — a card of done, in progress, and to do lines</title>
+  <title>Glanced: a card of done, in progress, and to do lines</title>
   <path fill="#FAF8F3" d="M38 28H70Q77 28 77 35V73Q77 80 70 80H38Q31 80 31 73V35Q31 28 38 28Z"/>
   <path fill="#2B2B2B" d="M37.5 41a4 4 0 1 0 8 0a4 4 0 1 0-8 0Z"/>
   <path fill="none" stroke="#BBB3A5" stroke-width="3" stroke-linecap="round" d="M50.5 41H69"/>
