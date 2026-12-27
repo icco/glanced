@@ -35,7 +35,7 @@ object WidgetUpdater {
     val lines = WidgetStore.lines(db, cardId)
     val views = RemoteViews(context.packageName, R.layout.widget_card)
     val theme = WidgetTheme(context, WidgetStore.themeMode(db))
-    for (id in listOf(R.id.card_signal, R.id.add, R.id.carry_over)) theme.text(views, id, WidgetTheme.Role.INK)
+    for (id in listOf(R.id.card_signal, R.id.carry_over)) theme.text(views, id, WidgetTheme.Role.INK)
     for (id in listOf(R.id.card_date, R.id.card_empty)) theme.text(views, id, WidgetTheme.Role.MUTED)
 
     views.setInt(R.id.widget_root, "setBackgroundResource", theme.background(tab))
@@ -70,7 +70,6 @@ object WidgetUpdater {
       views.setTextViewText(R.id.carry_over, context.getString(R.string.widget_carry_over, carry))
       views.setOnClickPendingIntent(R.id.carry_over, openIntent(context, widgetId, 51, cardId, mapOf("carryover" to "1")))
     }
-    views.setOnClickPendingIntent(R.id.add, openIntent(context, widgetId, 50, cardId, emptyMap()))
     return views
   }
 

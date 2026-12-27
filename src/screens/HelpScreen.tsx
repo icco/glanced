@@ -91,7 +91,6 @@ const sections: { title: string; items: Item[] }[] = [
       ['Tabs', 'Switch between Today, Next, and Someday.'],
       ['Dot', 'Tap to cycle a line, same as in the app.'],
       ['Line', 'Tap to open that line in the app.'],
-      ['+', 'Opens the card in the app.'],
       ['Scroll', 'Swipe up or down when a card has more lines than fit.'],
       ['Carry over N', 'Opens the app to carry over unfinished lines.'],
     ],

@@ -4,7 +4,6 @@
     <string name="tab_today">Today</string>
     <string name="tab_next">Next</string>
     <string name="tab_someday">Someday</string>
-    <string name="widget_add">+</string>
     <string name="widget_empty_card">Nothing here yet</string>
     <string name="widget_carry_over">Carry over %1$d</string>
 </resources>
