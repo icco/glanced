@@ -4,7 +4,7 @@ React Native Android app and home screen widget for Analog-style task cards: a f
 
 ## Usage
 
-- Each card has 10 lines. Tap a line to edit it, tap its dot to cycle to do, in progress, and done, and long-press for delegated, move, or delete.
+- Each card has 10 lines. Tap a line to edit it, tap its dot to cycle to do, in progress, and done, swipe it left or right to move it to the neighboring card, and long-press for delegated, move, or delete.
 - Tap the three dots on a Today card to rate the day.
 - On a new day, the app offers to carry over unfinished lines from the last Today card.
 - Add the widget: long-press the home screen, then Widgets, then Glanced. Switch cards with its tabs, tap a dot to check off a line, and tap a line or + to open the app.

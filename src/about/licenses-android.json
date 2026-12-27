@@ -181,6 +181,15 @@
             ]
         },
         {
+            "uniqueId": "androidx.core:core-remoteviews",
+            "artifactVersion": "1.1.0",
+            "name": "RemoteViews",
+            "website": "https://developer.android.com/jetpack/androidx/releases/core#1.1.0",
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
             "uniqueId": "androidx.core:core-viewtree",
             "artifactVersion": "1.0.0",
             "name": "androidx.core:core-viewtree",

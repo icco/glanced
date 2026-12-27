@@ -2,7 +2,7 @@ package com.timeclimbers.glanced
 
 import android.content.Context
 import android.view.View
-import android.widget.FrameLayout
+import android.widget.ListView
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import java.time.LocalDate
@@ -48,32 +48,33 @@ class WidgetUpdaterTest {
         "INSERT INTO lines (id, card_id, position, text, signal, updated_at, device_id) VALUES ('y1', 'today:2026-11-11', 0, 'Call Charles', 'half', 1, ?)",
         arrayOf(device),
     )
-    val parent = FrameLayout(context)
-    val today = WidgetUpdater.render(context, 7, LocalDate.of(2026, 11, 12)).apply(context, parent)
+    val today = applyWidget(context, 7, LocalDate.of(2026, 11, 12))
     assertEquals("Carry over 1", today.findViewById<TextView>(R.id.carry_over).text.toString())
     assertEquals(View.VISIBLE, today.findViewById<View>(R.id.card_empty).visibility)
-    assertEquals(View.GONE, today.findViewById<View>(R.id.row_0).visibility)
+    assertEquals(View.GONE, today.findViewById<View>(R.id.lines).visibility)
 
-    val yesterday = WidgetUpdater.render(context, 7, LocalDate.of(2026, 11, 11)).apply(context, parent)
-    assertEquals(View.VISIBLE, yesterday.findViewById<View>(R.id.row_0).visibility)
-    assertEquals("Call Charles", yesterday.findViewById<TextView>(R.id.text_0).text.toString())
-    assertEquals("◐", yesterday.findViewById<TextView>(R.id.dot_0).text.toString())
+    val yesterday = applyWidget(context, 7, LocalDate.of(2026, 11, 11))
+    assertEquals(View.VISIBLE, yesterday.findViewById<View>(R.id.lines).visibility)
+    assertEquals(View.GONE, yesterday.findViewById<View>(R.id.carry_over).visibility)
+    val row = widgetRow(yesterday, 0)
+    assertEquals("Call Charles", row.findViewById<TextView>(R.id.text).text.toString())
+    assertEquals("◐", row.findViewById<TextView>(R.id.dot).text.toString())
   }
 
   @Test
-  fun renderShowsOverflowCount() {
+  fun everyLineIsInTheScrollableList() {
     val db = GlancedDb.get(context)
     val device = GlancedDb.deviceId(db)
     WidgetPrefs.setTab(context, 9, "next")
     WidgetStore.ensureCard(db, "next", 1, device)
     for (i in 0..11) {
       db.execSQL(
-          "INSERT INTO lines (id, card_id, position, text, signal, updated_at, device_id) VALUES (?, 'next', ?, 'x', 'empty', 1, ?)",
-          arrayOf<Any>("n$i", i, device),
+          "INSERT INTO lines (id, card_id, position, text, signal, updated_at, device_id) VALUES (?, 'next', ?, 'line ' || ?, 'empty', 1, ?)",
+          arrayOf<Any>("n$i", i, i, device),
       )
     }
-    val v = WidgetUpdater.render(context, 9, LocalDate.of(2026, 11, 12)).apply(context, FrameLayout(context))
-    assertEquals("+2 more", v.findViewById<TextView>(R.id.more).text.toString())
-    assertEquals(View.VISIBLE, v.findViewById<View>(R.id.row_9).visibility)
+    val v = applyWidget(context, 9, LocalDate.of(2026, 11, 12))
+    assertEquals(12, v.findViewById<ListView>(R.id.lines).adapter.count)
+    assertEquals("line 11", widgetRow(v, 11).findViewById<TextView>(R.id.text).text.toString())
   }
 }

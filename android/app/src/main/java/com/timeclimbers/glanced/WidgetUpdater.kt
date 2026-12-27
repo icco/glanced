@@ -8,19 +8,14 @@ import android.content.Intent
 import android.net.Uri
 import android.view.View
 import android.widget.RemoteViews
+import androidx.core.widget.RemoteViewsCompat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 object WidgetUpdater {
-  const val ROWS = 10
   private val tabs = listOf("today", "next", "someday")
   private val tabIds = listOf(R.id.tab_today, R.id.tab_next, R.id.tab_someday)
-  private val rowIds = (0 until ROWS).map { id("row_$it") }
-  private val dotIds = (0 until ROWS).map { id("dot_$it") }
-  private val textIds = (0 until ROWS).map { id("text_$it") }
   private val glyphs = mapOf("empty" to "○", "half" to "◐", "done" to "●", "delegated" to "→", "migrated" to "»")
-
-  private fun id(name: String): Int = R.id::class.java.getField(name).getInt(null)
 
   fun updateAll(context: Context) {
     val app = context.applicationContext
@@ -40,8 +35,8 @@ object WidgetUpdater {
     val lines = WidgetStore.lines(db, cardId)
     val views = RemoteViews(context.packageName, R.layout.widget_card)
     val theme = WidgetTheme(context, WidgetStore.themeMode(db))
-    for (id in listOf(R.id.card_signal, R.id.add, R.id.carry_over) + dotIds) theme.text(views, id, WidgetTheme.Role.INK)
-    for (id in listOf(R.id.card_date, R.id.card_empty, R.id.more)) theme.text(views, id, WidgetTheme.Role.MUTED)
+    for (id in listOf(R.id.card_signal, R.id.add, R.id.carry_over)) theme.text(views, id, WidgetTheme.Role.INK)
+    for (id in listOf(R.id.card_date, R.id.card_empty)) theme.text(views, id, WidgetTheme.Role.MUTED)
 
     views.setInt(R.id.widget_root, "setBackgroundResource", theme.background(tab))
     tabs.forEachIndexed { i, t ->
@@ -62,36 +57,38 @@ object WidgetUpdater {
       views.setViewVisibility(R.id.card_date, View.GONE)
     }
 
-    val shown = lines.take(ROWS)
-    views.setViewVisibility(R.id.card_empty, if (shown.isEmpty()) View.VISIBLE else View.GONE)
-    for (i in 0 until ROWS) {
-      val line = shown.getOrNull(i)
-      if (line == null) {
-        views.setViewVisibility(rowIds[i], View.GONE)
-        continue
-      }
-      views.setViewVisibility(rowIds[i], View.VISIBLE)
-      views.setTextViewText(dotIds[i], glyphs[line.signal] ?: "○")
-      views.setTextViewText(textIds[i], line.text)
-      val muted = line.signal == "done" || line.signal == "migrated"
-      theme.text(views, textIds[i], if (muted) WidgetTheme.Role.MUTED else WidgetTheme.Role.INK)
-      views.setOnClickPendingIntent(dotIds[i], WidgetActionReceiver.cycleIntent(context, widgetId, i, line.id))
-      views.setOnClickPendingIntent(textIds[i], openIntent(context, widgetId, 30 + i, cardId, mapOf("line" to line.id)))
-    }
-
-    val extra = lines.size - shown.size
-    views.setTextViewText(R.id.more, if (extra > 0) context.getString(R.string.widget_more, extra) else "")
+    views.setViewVisibility(R.id.card_empty, if (lines.isEmpty()) View.VISIBLE else View.GONE)
+    views.setViewVisibility(R.id.lines, if (lines.isEmpty()) View.GONE else View.VISIBLE)
+    val items = RemoteViewsCompat.RemoteCollectionItems.Builder().setViewTypeCount(1)
+    lines.forEachIndexed { i, line -> items.addItem(i.toLong(), lineViews(context, theme, cardId, line)) }
+    RemoteViewsCompat.setRemoteAdapter(context, views, widgetId, R.id.lines, items.build())
+    views.setPendingIntentTemplate(R.id.lines, WidgetLineActivity.template(context, widgetId * 100 + 10))
 
     val carry = if (tab == "today" && lines.isEmpty()) WidgetStore.unfinishedYesterdayCount(db, today) else 0
+    views.setViewVisibility(R.id.carry_over, if (carry > 0) View.VISIBLE else View.GONE)
     if (carry > 0) {
       views.setTextViewText(R.id.carry_over, context.getString(R.string.widget_carry_over, carry))
       views.setOnClickPendingIntent(R.id.carry_over, openIntent(context, widgetId, 51, cardId, mapOf("carryover" to "1")))
-    } else {
-      views.setTextViewText(R.id.carry_over, "")
     }
     views.setOnClickPendingIntent(R.id.add, openIntent(context, widgetId, 50, cardId, emptyMap()))
     return views
   }
+
+  private fun lineViews(context: Context, theme: WidgetTheme, cardId: String, line: WidgetLine): RemoteViews {
+    val row = RemoteViews(context.packageName, R.layout.widget_line)
+    val muted = line.signal == "done" || line.signal == "migrated"
+    theme.text(row, R.id.dot, WidgetTheme.Role.INK)
+    theme.text(row, R.id.text, if (muted) WidgetTheme.Role.MUTED else WidgetTheme.Role.INK)
+    row.setTextViewText(R.id.dot, glyphs[line.signal] ?: "○")
+    row.setTextViewText(R.id.text, line.text)
+    row.setOnClickFillInIntent(R.id.dot, WidgetLineActivity.cycleFillIn(line.id))
+    row.setOnClickFillInIntent(R.id.text, WidgetLineActivity.openFillIn(deepLink(cardId, mapOf("line" to line.id))))
+    return row
+  }
+
+  fun viewIntent(context: Context, link: Uri): Intent =
+      Intent(Intent.ACTION_VIEW, link, context, MainActivity::class.java)
+          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
   fun deepLink(cardId: String, query: Map<String, String>): Uri =
       Uri.Builder()
@@ -102,14 +99,10 @@ object WidgetUpdater {
           .build()
 
   private fun openIntent(context: Context, widgetId: Int, slot: Int, cardId: String, query: Map<String, String>): PendingIntent {
-    val intent =
-        Intent(Intent.ACTION_VIEW, deepLink(cardId, query), context, MainActivity::class.java).addFlags(
-            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP,
-        )
     return PendingIntent.getActivity(
         context,
         widgetId * 100 + slot,
-        intent,
+        viewIntent(context, deepLink(cardId, query)),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
   }
