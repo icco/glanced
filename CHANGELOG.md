@@ -1,3 +1,10 @@
+## [2.1.7](https://github.com/icco/glanced/compare/v2.1.6...v2.1.7) (2026-12-27)
+
+### Bug Fixes
+
+* redraw the app icon as a signal dots card and add a notification icon ([#60](https://github.com/icco/glanced/issues/60)) ([841d116](https://github.com/icco/glanced/commit/841d116c6fe5d48c10b11381f20dab7818288855))
+* scroll the widget and move lines between cards easily ([#59](https://github.com/icco/glanced/issues/59)) ([58b8113](https://github.com/icco/glanced/commit/58b8113c794d7285eb4cb9032538a79fa9027eb2))
+
 ## [2.1.6](https://github.com/icco/glanced/compare/v2.1.5...v2.1.6) (2026-12-27)
 
 ## [2.1.5](https://github.com/icco/glanced/compare/v2.1.4...v2.1.5) (2026-12-08)
