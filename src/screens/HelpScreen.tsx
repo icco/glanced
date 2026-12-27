@@ -33,6 +33,10 @@ const sections: { title: string; items: Item[] }[] = [
         `Cycles ${glyphs.empty} to ${glyphs.half} to ${glyphs.done} and back. Delegated and carried-over dots stay as they are.`,
       ],
       [
+        'Swipe',
+        'Swipe a line right or left to move it to the card on that side, in tab order. From an archived card, left is Today and right is Next.',
+      ],
+      [
         'Long-press',
         'Opens the line menu: Mark delegated, Move to another card, or Delete.',
       ],

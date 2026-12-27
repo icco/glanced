@@ -47,6 +47,23 @@ export function parseCardId(id: string): { kind: Kind; date: string | null } {
   return { kind: 'today', date: m[1] };
 }
 
+export interface Neighbors {
+  left?: Kind;
+  right?: Kind;
+}
+
+export function neighborsOf(id: string, today: string): Neighbors {
+  if (id === 'next') {
+    return { left: 'today', right: 'someday' };
+  }
+  if (id === 'someday') {
+    return { left: 'next' };
+  }
+  return id === cardId('today', today)
+    ? { right: 'next' }
+    : { left: 'today', right: 'next' };
+}
+
 const cycle: Partial<Record<Signal, Signal>> = {
   empty: 'half',
   half: 'done',
