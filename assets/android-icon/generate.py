@@ -38,9 +38,10 @@ def render(body, destination, size):
 
 def vector(source, destination):
     root = ET.parse(source).getroot()
-    output = ET.Element('vector', {'xmlns:android': ANDROID, 'android:width': '108dp',
-                                  'android:height': '108dp', 'android:viewportWidth': '108',
-                                  'android:viewportHeight': '108'})
+    size = root.attrib['width']
+    output = ET.Element('vector', {'xmlns:android': ANDROID, 'android:width': f'{size}dp',
+                                  'android:height': f'{size}dp', 'android:viewportWidth': size,
+                                  'android:viewportHeight': size})
     names = {'d': 'pathData', 'fill': 'fillColor', 'fill-rule': 'fillType',
              'stroke': 'strokeColor', 'stroke-width': 'strokeWidth', 'stroke-linecap': 'strokeLineCap'}
     for path in root.findall(NS + 'path'):
@@ -71,6 +72,8 @@ def main():
             render(svg(body, '18 18 72 72'), RES / f'mipmap-{density}/{name}.png', size)
     vector(HERE / 'foreground.svg', RES / 'drawable/ic_launcher_foreground.xml')
     vector(HERE / 'monochrome.svg', RES / 'drawable/ic_launcher_monochrome.xml')
+    # Status bar icons are 24dp and drawn from alpha alone, so they get their own full-size glyph.
+    vector(HERE / 'notification.svg', RES / 'drawable/ic_notification.xml')
     (RES / 'values/ic_launcher_colors.xml').write_text(
         f'<resources>\n    <color name="ic_launcher_background">{BACKGROUND}</color>\n</resources>\n')
     for version in [26, 33]:
