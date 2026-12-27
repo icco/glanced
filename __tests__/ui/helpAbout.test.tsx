@@ -28,6 +28,22 @@ test('helpOpensFromSettings', async () => {
   expect(hasTestId(r, 'settings-help')).toBe(true);
 });
 
+test('helpSeparatesTappableDotsFromOtherMarks', async () => {
+  const r = await render(<Root db={memoryDb()} />);
+  await press(r, 'tab-settings');
+  await press(r, 'settings-help');
+  const text = allText(r);
+  const tappable = text.slice(
+    text.indexOf('Line dots'),
+    text.indexOf('Other marks'),
+  );
+  for (const s of ['empty', 'half', 'done'] as const) {
+    expect(tappable).toContain(glyphs[s]);
+  }
+  expect(tappable).not.toContain(glyphs.delegated);
+  expect(tappable).not.toContain(glyphs.migrated);
+});
+
 test('aboutShowsVersion', async () => {
   const r = await render(<Root db={memoryDb()} />);
   await press(r, 'tab-settings');

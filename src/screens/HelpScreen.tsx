@@ -6,9 +6,20 @@ import { glyphs, signalLabels } from '../ui/SignalDot';
 import type { Palette } from '../ui/theme';
 import { useStyles } from '../ui/theme';
 
-const signals: Signal[] = ['empty', 'half', 'done', 'delegated', 'migrated'];
+const tappable: Signal[] = ['empty', 'half', 'done'];
 
 type Item = [symbol: string, meaning: string];
+
+const otherMarks: Item[] = [
+  [
+    glyphs.delegated,
+    `${signalLabels.delegated}. Long-press a line and pick Mark delegated.`,
+  ],
+  [
+    glyphs.migrated,
+    `${signalLabels.migrated}. The app sets this when you carry a line over.`,
+  ],
+];
 
 const sections: { title: string; items: Item[] }[] = [
   {
@@ -98,7 +109,13 @@ export function HelpScreen() {
   return (
     <ScrollView contentContainerStyle={styles.body} testID="help">
       <Text style={styles.heading}>Line dots</Text>
-      {signals.map(s => row([glyphs[s], signalLabels[s]]))}
+      <Text style={styles.note}>Tap a dot to switch between these.</Text>
+      {tappable.map(s => row([glyphs[s], signalLabels[s]]))}
+      <Text style={styles.heading}>Other marks</Text>
+      <Text style={styles.note}>
+        Tapping a dot does not set or change these.
+      </Text>
+      {otherMarks.map(row)}
       <Text style={styles.note}>
         Done and carried-over lines are dimmed. Carried-over lines are also
         struck through.
