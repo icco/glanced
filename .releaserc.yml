@@ -13,10 +13,7 @@ plugins:
           release: patch
         - type: perf
           release: patch
-        - message: '*'
-          release: patch
-        - subject: '*'
-          release: patch
+        - release: patch
         - scope: no-release
           release: false
       preset: conventionalcommits
@@ -48,6 +45,8 @@ plugins:
             section: Continuous Integration
           - type: chore
             section: Miscellaneous Chores
+          - type: ""
+            section: Other Changes
   - '@semantic-release/changelog'
   - - '@semantic-release/npm'
     - npmPublish: false
