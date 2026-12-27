@@ -4,8 +4,13 @@ import { useDb } from '../app/DbContext';
 import { formatDate } from '../app/useToday';
 import { useCardData } from '../app/useCardData';
 import { carryOver, previousTodayCard, unfinishedLines } from '../cards/day';
-import { CardFullError, cardId, parseCardId } from '../cards/model';
-import type { Line } from '../cards/model';
+import {
+  CardFullError,
+  cardId,
+  neighborsOf,
+  parseCardId,
+} from '../cards/model';
+import type { Kind, Line } from '../cards/model';
 import {
   addLine,
   cycleSignal,
@@ -50,17 +55,24 @@ export function CardScreen({
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const isCurrentToday = kind === 'today' && date === today;
 
-  const fail = useCallback((e: unknown) => {
-    setMessage(
-      e instanceof CardFullError
-        ? 'That card is full'
-        : e instanceof Error
-          ? e.message
-          : String(e),
-    );
+  const show = useCallback((text: string) => {
+    setMessage(text);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setMessage(null), 3000);
   }, []);
+
+  const fail = useCallback(
+    (e: unknown) => {
+      show(
+        e instanceof CardFullError
+          ? 'That card is full'
+          : e instanceof Error
+            ? e.message
+            : String(e),
+      );
+    },
+    [show],
+  );
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -110,6 +122,16 @@ export function CardScreen({
     }
   };
 
+  const onMove = async (line: Line, target: Kind) => {
+    try {
+      await moveLine(db, line.id, cardId(target, today));
+      show(`Moved to ${titles[target]}`);
+    } catch (e) {
+      fail(e);
+      throw e;
+    }
+  };
+
   const onSave = async (text: string, position: number, line?: Line) => {
     try {
       if (line) {
@@ -142,6 +164,8 @@ export function CardScreen({
           onCardSignal={n => run(setCardSignal(db, id, n))}
           onCycle={l => run(cycleSignal(db, l.id))}
           onMenu={setMenuLine}
+          targets={neighborsOf(id, today)}
+          onMove={onMove}
           onSave={onSave}
         />
       </ScrollView>

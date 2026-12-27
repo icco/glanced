@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import type { Line } from '../cards/model';
+import type { Kind, Line, Neighbors } from '../cards/model';
 import { SignalDot } from './SignalDot';
+import { SwipeToMove } from './SwipeToMove';
 import type { Palette } from './theme';
 import { useStyles } from './theme';
 
@@ -9,6 +10,9 @@ interface Props {
   number: number;
   line?: Line;
   highlighted?: boolean;
+  color: string;
+  targets: Neighbors;
+  onMove: (line: Line, kind: Kind) => Promise<void>;
   onCycle?: (line: Line) => void;
   onMenu?: (line: Line) => void;
   onSave: (text: string, line?: Line) => Promise<void>;
@@ -18,6 +22,9 @@ export function LineRow({
   number,
   line,
   highlighted,
+  color,
+  targets,
+  onMove,
   onCycle,
   onMenu,
   onSave,
@@ -54,7 +61,7 @@ export function LineRow({
   };
   const muted = line?.signal === 'done' || line?.signal === 'migrated';
 
-  return (
+  const row = (
     <View style={[styles.row, highlighted && styles.highlight]}>
       {line ? (
         <SignalDot
@@ -103,6 +110,18 @@ export function LineRow({
         </Pressable>
       )}
     </View>
+  );
+  return line ? (
+    <SwipeToMove
+      lineId={line.id}
+      targets={editing ? {} : targets}
+      color={color}
+      onMove={kind => onMove(line, kind)}
+    >
+      {row}
+    </SwipeToMove>
+  ) : (
+    row
   );
 }
 

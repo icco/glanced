@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { LINES_PER_CARD } from '../cards/model';
-import type { Kind, Line } from '../cards/model';
+import type { Kind, Line, Neighbors } from '../cards/model';
 import { CardSignalDots } from './CardSignalDots';
 import { LineRow } from './LineRow';
 import type { Palette } from './theme';
@@ -14,6 +14,8 @@ interface Props {
   lines: Line[];
   cardSignal: number;
   focusLineId?: string;
+  targets: Neighbors;
+  onMove: (line: Line, kind: Kind) => Promise<void>;
   onCardSignal?: (n: 0 | 1 | 2 | 3) => void;
   onCycle: (line: Line) => void;
   onMenu: (line: Line) => void;
@@ -38,6 +40,9 @@ export function CardView(p: Props) {
       number={position + 1}
       line={line}
       highlighted={!!line && line.id === p.focusLineId}
+      color={c[p.kind]}
+      targets={p.targets}
+      onMove={p.onMove}
       onCycle={p.onCycle}
       onMenu={p.onMenu}
       onSave={(text, l) => p.onSave(text, position, l)}

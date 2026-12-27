@@ -8,7 +8,7 @@ import { useStyles } from './theme';
 export type MenuAction =
   { type: 'delegated' } | { type: 'delete' } | { type: 'move'; kind: Kind };
 
-const kindLabels: Record<Kind, string> = {
+export const kindLabels: Record<Kind, string> = {
   today: 'Today',
   next: 'Next',
   someday: 'Someday',

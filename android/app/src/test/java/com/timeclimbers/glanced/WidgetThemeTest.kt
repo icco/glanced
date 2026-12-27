@@ -1,7 +1,6 @@
 package com.timeclimbers.glanced
 
 import android.content.Context
-import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import java.time.LocalDate
@@ -42,8 +41,8 @@ class WidgetThemeTest {
   }
 
   private fun inkOfFirstLine(): Int {
-    val v = WidgetUpdater.render(context, 3, LocalDate.of(2026, 11, 13)).apply(context, FrameLayout(context))
-    return v.findViewById<TextView>(R.id.text_0).currentTextColor
+    val v = applyWidget(context, 3, LocalDate.of(2026, 11, 13))
+    return widgetRow(v, 0).findViewById<TextView>(R.id.text).currentTextColor
   }
 
   @Test

@@ -69,12 +69,11 @@ class WidgetActionReceiver : BroadcastReceiver() {
             Intent(ACTION_TAB).putExtra(EXTRA_WIDGET_ID, widgetId).putExtra(EXTRA_TAB, tab),
         )
 
-    fun cycleIntent(context: Context, widgetId: Int, row: Int, lineId: String): PendingIntent =
-        broadcast(
-            context,
-            widgetId * 100 + 10 + row,
-            Intent(ACTION_CYCLE).putExtra(EXTRA_LINE_ID, lineId),
-        )
+    fun cycleIntent(context: Context, lineId: String): Intent =
+        Intent(ACTION_CYCLE)
+            .setClass(context, WidgetActionReceiver::class.java)
+            .addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+            .putExtra(EXTRA_LINE_ID, lineId)
 
     fun midnightIntent(context: Context): PendingIntent = broadcast(context, -1, Intent(ACTION_MIDNIGHT))
   }

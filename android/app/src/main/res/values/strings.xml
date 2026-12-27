@@ -7,5 +7,4 @@
     <string name="widget_add">+</string>
     <string name="widget_empty_card">Nothing here yet</string>
     <string name="widget_carry_over">Carry over %1$d</string>
-    <string name="widget_more">+%1$d more</string>
 </resources>
