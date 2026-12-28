@@ -43,7 +43,7 @@ import {
 } from './src/ui/theme';
 import type { Palette, ThemeMode } from './src/ui/theme';
 
-type Tab = 'today' | 'next' | 'someday' | 'archive' | 'settings';
+type Tab = 'today' | 'next' | 'someday' | 'archive';
 const tabs: { key: Tab; label: string }[] = [
   { key: 'today', label: 'Today' },
   { key: 'next', label: 'Next' },
@@ -97,6 +97,7 @@ function Shell({ db }: { db: Db }) {
   const [tab, setTab] = useState<Tab>('today');
   const [archived, setArchived] = useState<string | null>(null);
   const [link, setLink] = useState<DeepLink | null>(null);
+  const [settings, setSettings] = useState(false);
   const [page, setPage] = useState<SettingsPage | null>(null);
 
   useEffect(() => {
@@ -107,6 +108,7 @@ function Shell({ db }: { db: Db }) {
       }
       const { kind, date } = parseCardId(parsed.cardId);
       setLink(parsed);
+      setSettings(false);
       if (kind === 'today' && date !== todayRef.current) {
         setTab('archive');
         setArchived(parsed.cardId);
@@ -134,6 +136,7 @@ function Shell({ db }: { db: Db }) {
       setTab('today');
       setArchived(null);
       setLink(null);
+      setSettings(false);
       setPage(null);
     }
   }
@@ -158,11 +161,22 @@ function Shell({ db }: { db: Db }) {
     setTab(t);
     setArchived(null);
     setLink(null);
+    setSettings(false);
+    setPage(null);
+  };
+
+  const openSettings = () => {
+    setLink(null);
+    setSettings(true);
+  };
+
+  const closeSettings = () => {
+    setSettings(false);
     setPage(null);
   };
 
   let body: React.ReactNode;
-  if (tab === 'settings') {
+  if (settings) {
     body =
       page === 'help' ? (
         <HelpScreen />
@@ -201,7 +215,7 @@ function Shell({ db }: { db: Db }) {
       <StatusBar barStyle={c.dark ? 'light-content' : 'dark-content'} />
       <SafeAreaView style={[styles.fill, { backgroundColor: c.background }]}>
         <View style={styles.header}>
-          {tab === 'settings' && page ? (
+          {settings && page ? (
             <Pressable
               testID="page-back"
               onPress={() => setPage(null)}
@@ -209,7 +223,7 @@ function Shell({ db }: { db: Db }) {
             >
               <Text style={styles.headerText}>‹ Settings</Text>
             </Pressable>
-          ) : archived ? (
+          ) : archived && !settings ? (
             <Pressable
               testID="archive-back"
               onPress={() => setArchived(null)}
@@ -220,13 +234,21 @@ function Shell({ db }: { db: Db }) {
           ) : (
             <Text style={styles.headerText}>Glanced</Text>
           )}
-          <Pressable
-            testID="tab-settings"
-            onPress={() => select('settings')}
-            hitSlop={8}
-          >
-            <Text style={styles.gear}>⚙</Text>
-          </Pressable>
+          {settings ? (
+            <Pressable
+              testID="settings-close"
+              accessibilityRole="button"
+              accessibilityLabel="Close settings"
+              onPress={closeSettings}
+              hitSlop={8}
+            >
+              <Text style={styles.gear}>✕</Text>
+            </Pressable>
+          ) : (
+            <Pressable testID="tab-settings" onPress={openSettings} hitSlop={8}>
+              <Text style={styles.gear}>⚙</Text>
+            </Pressable>
+          )}
         </View>
         <View style={styles.fill}>{body}</View>
         <View style={styles.tabs}>
@@ -237,7 +259,12 @@ function Shell({ db }: { db: Db }) {
               style={styles.tab}
               onPress={() => select(t.key)}
             >
-              <Text style={[styles.tabText, tab === t.key && styles.tabActive]}>
+              <Text
+                style={[
+                  styles.tabText,
+                  !settings && tab === t.key && styles.tabActive,
+                ]}
+              >
                 {t.label}
               </Text>
             </Pressable>
