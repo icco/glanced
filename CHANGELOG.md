@@ -1,3 +1,11 @@
+## [2.1.8](https://github.com/icco/glanced/compare/v2.1.7...v2.1.8) (2026-12-28)
+
+### Bug Fixes
+
+* **ci:** cut a release for commits with a slash in the subject ([#63](https://github.com/icco/glanced/issues/63)) ([5f2ca17](https://github.com/icco/glanced/commit/5f2ca17a47f76c31e607cbfae01404f4075658e3))
+* **ci:** list every commit type in release notes ([#62](https://github.com/icco/glanced/issues/62)) ([6971e9f](https://github.com/icco/glanced/commit/6971e9fc51dea2850d9353f3dcb834f638a9203f))
+* **widget:** remove the plus button ([#61](https://github.com/icco/glanced/issues/61)) ([c16e4db](https://github.com/icco/glanced/commit/c16e4db0b0a1a3d99348a6a1b07c14377f096f03))
+
 ## [2.1.7](https://github.com/icco/glanced/compare/v2.1.6...v2.1.7) (2026-12-27)
 
 ### Bug Fixes
