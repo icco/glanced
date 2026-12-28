@@ -70,6 +70,7 @@ const sections: { title: string; items: Item[] }[] = [
     title: 'Buttons',
     items: [
       ['⚙', 'Settings: appearance, daily reminders, sync, Help, and About.'],
+      ['✕', 'Closes Settings and returns to the card you were on.'],
       ['‹', 'Goes back to the previous screen.'],
     ],
   },

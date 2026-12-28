@@ -55,12 +55,23 @@ test('aboutShowsVersion', async () => {
   expect(allText(r)).toContain('Sebastian McKenzie');
 });
 
-test('gearLeavesSubpage', async () => {
+test('closeLeavesSubpage', async () => {
   const r = await render(<Root db={memoryDb()} />);
   await press(r, 'tab-settings');
   await press(r, 'settings-about');
+  expect(hasTestId(r, 'tab-settings')).toBe(false);
+  await press(r, 'settings-close');
+  expect(hasTestId(r, 'page-back')).toBe(false);
+  expect(hasTestId(r, 'slot-1')).toBe(true);
   await press(r, 'tab-settings');
   expect(hasTestId(r, 'settings-about')).toBe(true);
+});
+
+test('helpExplainsClose', async () => {
+  const r = await render(<Root db={memoryDb()} />);
+  await press(r, 'tab-settings');
+  await press(r, 'settings-help');
+  expect(allText(r)).toContain('Closes Settings');
 });
 
 test('hardwareBackLeavesSubpage', async () => {
