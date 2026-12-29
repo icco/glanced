@@ -1,3 +1,9 @@
+## [2.1.9](https://github.com/icco/glanced/compare/v2.1.8...v2.1.9) (2026-12-29)
+
+### Bug Fixes
+
+* **settings:** show a close button instead of the gear ([#64](https://github.com/icco/glanced/issues/64)) ([d513c96](https://github.com/icco/glanced/commit/d513c969316c70b1ba69df77ee40345eae3ffa66))
+
 ## [2.1.8](https://github.com/icco/glanced/compare/v2.1.7...v2.1.8) (2026-12-28)
 
 ### Bug Fixes
