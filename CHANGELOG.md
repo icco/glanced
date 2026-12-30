@@ -1,3 +1,9 @@
+## [2.1.10](https://github.com/icco/glanced/compare/v2.1.9...v2.1.10) (2026-12-30)
+
+### Miscellaneous Chores
+
+* **deps:** bump node-forge from 1.4.5 to 1.5.0 ([#65](https://github.com/icco/glanced/issues/65)) ([c5a48c0](https://github.com/icco/glanced/commit/c5a48c02b983413e2b20b49d560160a0b688419e)), closes [PKCS#12](https://github.com/icco/PKCS/issues/12)
+
 ## [2.1.9](https://github.com/icco/glanced/compare/v2.1.8...v2.1.9) (2026-12-29)
 
 ### Bug Fixes
