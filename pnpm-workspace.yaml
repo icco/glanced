@@ -5,4 +5,4 @@ minimumReleaseAgeExclude:
   - '@icco/*'
 overrides:
   minimatch@>=7.0.0 <11.0.1: ^11.0.1
-  glob@>=9.0.0 <=14.0.1: ^14.0.2
+  glob@>=9.0.0 <15.0.14: ^15.0.14
