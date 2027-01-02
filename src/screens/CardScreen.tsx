@@ -25,6 +25,7 @@ import { CardView } from '../ui/CardView';
 import { CarryOverSheet } from '../ui/CarryOverSheet';
 import { LineMenu } from '../ui/LineMenu';
 import type { MenuAction } from '../ui/LineMenu';
+import { SwipeArea } from '../ui/SwipeTabs';
 import type { Palette } from '../ui/theme';
 import { useStyles } from '../ui/theme';
 
@@ -147,28 +148,30 @@ export function CardScreen({
 
   return (
     <View style={styles.fill}>
-      <ScrollView keyboardShouldPersistTaps="handled">
-        <CardView
-          kind={kind}
-          title={
-            kind === 'today' && !isCurrentToday
-              ? formatDate(date as string)
-              : titles[kind]
-          }
-          subtitle={
-            kind === 'today' && isCurrentToday ? formatDate(today) : undefined
-          }
-          lines={lines}
-          cardSignal={card?.card_signal ?? 0}
-          focusLineId={focusLineId}
-          onCardSignal={n => run(setCardSignal(db, id, n))}
-          onCycle={l => run(cycleSignal(db, l.id))}
-          onMenu={setMenuLine}
-          targets={neighborsOf(id, today)}
-          onMove={onMove}
-          onSave={onSave}
-        />
-      </ScrollView>
+      <SwipeArea>
+        <ScrollView keyboardShouldPersistTaps="handled">
+          <CardView
+            kind={kind}
+            title={
+              kind === 'today' && !isCurrentToday
+                ? formatDate(date as string)
+                : titles[kind]
+            }
+            subtitle={
+              kind === 'today' && isCurrentToday ? formatDate(today) : undefined
+            }
+            lines={lines}
+            cardSignal={card?.card_signal ?? 0}
+            focusLineId={focusLineId}
+            onCardSignal={n => run(setCardSignal(db, id, n))}
+            onCycle={l => run(cycleSignal(db, l.id))}
+            onMenu={setMenuLine}
+            targets={neighborsOf(id, today)}
+            onMove={onMove}
+            onSave={onSave}
+          />
+        </ScrollView>
+      </SwipeArea>
       {message ? (
         <View style={styles.message} testID="message">
           <Text style={styles.messageText}>{message}</Text>
