@@ -1,6 +1,8 @@
 package com.timeclimbers.glanced
 
 import android.content.Context
+import android.text.Spanned
+import android.text.style.StrikethroughSpan
 import android.view.View
 import android.widget.ListView
 import android.widget.TextView
@@ -59,6 +61,26 @@ class WidgetUpdaterTest {
     val row = widgetRow(yesterday, 0)
     assertEquals("Call Charles", row.findViewById<TextView>(R.id.text).text.toString())
     assertEquals("◐", row.findViewById<TextView>(R.id.dot).text.toString())
+  }
+
+  @Test
+  fun doneAndCarriedOverLinesAreStruckThrough() {
+    val db = GlancedDb.get(context)
+    val device = GlancedDb.deviceId(db)
+    WidgetPrefs.setTab(context, 8, "next")
+    WidgetStore.ensureCard(db, "next", 1, device)
+    listOf("empty", "done", "migrated").forEachIndexed { i, signal ->
+      db.execSQL(
+          "INSERT INTO lines (id, card_id, position, text, signal, updated_at, device_id) VALUES (?, 'next', ?, 'Call Ada', ?, 1, ?)",
+          arrayOf<Any>("s$i", i, signal, device),
+      )
+    }
+    val v = applyWidget(context, 8, LocalDate.of(2026, 11, 12))
+    val struck = (0..2).map { i ->
+      val text = widgetRow(v, i).findViewById<TextView>(R.id.text).text
+      text is Spanned && text.getSpans(0, text.length, StrikethroughSpan::class.java).isNotEmpty()
+    }
+    assertEquals(listOf(false, true, true), struck)
   }
 
   @Test
