@@ -97,14 +97,7 @@ export function LineRow({
           onPress={start}
           onLongPress={line ? () => onMenu?.(line) : undefined}
         >
-          <Text
-            style={[
-              styles.text,
-              muted && styles.muted,
-              line?.signal === 'migrated' && styles.struck,
-            ]}
-            numberOfLines={1}
-          >
+          <Text style={[styles.text, muted && styles.muted]} numberOfLines={1}>
             {line?.text ?? ''}
           </Text>
         </Pressable>
@@ -138,7 +131,6 @@ const makeStyles = (c: Palette) =>
     number: { width: 32, textAlign: 'center', color: c.muted, fontSize: 12 },
     textBox: { flex: 1, minHeight: 40, justifyContent: 'center' },
     text: { fontSize: 16, color: c.ink },
-    muted: { color: c.muted },
-    struck: { textDecorationLine: 'line-through' },
+    muted: { color: c.muted, textDecorationLine: 'line-through' },
     input: { flex: 1, fontSize: 16, color: c.ink, paddingVertical: 6 },
   });
