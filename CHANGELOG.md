@@ -1,3 +1,9 @@
+## [2.1.11](https://github.com/icco/glanced/compare/v2.1.10...v2.1.11) (2027-01-02)
+
+### Miscellaneous Chores
+
+* **deps:** bump minimatch from 11.0.23 to 11.0.31 ([#66](https://github.com/icco/glanced/issues/66)) ([88535db](https://github.com/icco/glanced/commit/88535db751c87d7a0507242e02006131bbb3d2d6))
+
 ## [2.1.10](https://github.com/icco/glanced/compare/v2.1.9...v2.1.10) (2026-12-30)
 
 ### Miscellaneous Chores
