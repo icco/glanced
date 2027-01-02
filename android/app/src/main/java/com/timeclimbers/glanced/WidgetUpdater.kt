@@ -6,6 +6,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.StrikethroughSpan
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.widget.RemoteViewsCompat
@@ -79,11 +82,14 @@ object WidgetUpdater {
     theme.text(row, R.id.dot, WidgetTheme.Role.INK)
     theme.text(row, R.id.text, if (muted) WidgetTheme.Role.MUTED else WidgetTheme.Role.INK)
     row.setTextViewText(R.id.dot, glyphs[line.signal] ?: "○")
-    row.setTextViewText(R.id.text, line.text)
+    row.setTextViewText(R.id.text, if (muted) struck(line.text) else line.text)
     row.setOnClickFillInIntent(R.id.dot, WidgetLineActivity.cycleFillIn(line.id))
     row.setOnClickFillInIntent(R.id.text, WidgetLineActivity.openFillIn(deepLink(cardId, mapOf("line" to line.id))))
     return row
   }
+
+  private fun struck(text: String): CharSequence =
+      SpannableString(text).apply { setSpan(StrikethroughSpan(), 0, length, Spanned.SPAN_INCLUSIVE_INCLUSIVE) }
 
   fun viewIntent(context: Context, link: Uri): Intent =
       Intent(Intent.ACTION_VIEW, link, context, MainActivity::class.java)

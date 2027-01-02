@@ -47,6 +47,25 @@ test('tapDotCyclesSignal', async () => {
   expect(textOf(byTestId(r, `dot-${line.id}`))).toBe('◐');
 });
 
+test('doneLineIsStruckThrough', async () => {
+  const RN = jest.requireActual<typeof import('react-native')>('react-native');
+  const db = memoryDb();
+  const card = `today:${localDate(new Date())}`;
+  const open = await addLine(db, card, 'Write the notes');
+  const done = await addLine(db, card, 'Call Ada');
+  await setSignal(db, done.id, 'done');
+  const r = await render(<Root db={db} />);
+  const decoration = (id: string) => {
+    const label = byTestId(r, `text-${id}`).findAll(
+      n => typeof n.type === 'string' && typeof n.props.children === 'string',
+    )[0];
+    return RN.StyleSheet.flatten(label.props.style as StyleProp<TextStyle>)
+      ?.textDecorationLine;
+  };
+  expect(decoration(done.id)).toBe('line-through');
+  expect(decoration(open.id)).toBeUndefined();
+});
+
 test('carryOverSheetShownWhenYesterdayUnfinished', async () => {
   const db = memoryDb();
   const a = await addLine(db, `today:${yesterday()}`, 'Call Charles');

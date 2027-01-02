@@ -117,8 +117,7 @@ export function HelpScreen() {
       </Text>
       {otherMarks.map(row)}
       <Text style={styles.note}>
-        Done and carried-over lines are dimmed. Carried-over lines are also
-        struck through.
+        Done and carried-over lines are dimmed and struck through.
       </Text>
       {sections.map(s => (
         <View key={s.title}>
