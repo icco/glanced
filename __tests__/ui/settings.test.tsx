@@ -64,7 +64,7 @@ test('signOutUsesStoredServer', async () => {
   await press(r, 'settings-signout');
   const urls = fetchMock.mock.calls.map(c => c[0] as string);
   expect(urls).toContain('https://glanced.example/v1/auth/logout');
-  expect(urls.some(u => u.startsWith('https://evil.example'))).toBe(false);
+  expect(urls.every(u => u.startsWith('https://glanced.example/'))).toBe(true);
   Keychain.getGenericPassword.mockResolvedValue(false);
 });
 
