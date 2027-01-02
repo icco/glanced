@@ -1,3 +1,9 @@
+## [2.1.12](https://github.com/icco/glanced/compare/v2.1.11...v2.1.12) (2027-01-02)
+
+### Bug Fixes
+
+* strike through done lines ([#67](https://github.com/icco/glanced/issues/67)) ([a67cd3a](https://github.com/icco/glanced/commit/a67cd3a79e0926bd3cf4ceb04cc6cc1bc2a165fe))
+
 ## [2.1.11](https://github.com/icco/glanced/compare/v2.1.10...v2.1.11) (2027-01-02)
 
 ### Miscellaneous Chores
