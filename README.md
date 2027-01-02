@@ -4,6 +4,7 @@ React Native Android app and home screen widget for Analog-style task cards: a f
 
 ## Usage
 
+- Swipe left or right anywhere but a filled line to switch tabs.
 - Each card has 10 lines. Tap a line to edit it, tap its dot to cycle to do, in progress, and done, swipe it left or right to move it to the neighboring card, and long-press for delegated, move, or delete.
 - Tap the three dots on a Today card to rate the day.
 - On a new day, the app offers to carry over unfinished lines from the last Today card.
