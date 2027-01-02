@@ -1,9 +1,14 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { basename, join, resolve } from 'node:path';
-import { init } from 'license-checker-rseidelsohn';
+import { join, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
 const spdx: Record<
@@ -71,79 +76,46 @@ function bundledPackageDirs(): Set<string> {
   }
 }
 
-interface Checked {
+interface Package {
   name: string;
   version: string;
-  licenses: string | string[];
-  licenseText?: string;
-  licenseFile?: string;
-  path: string;
+  license?: string;
 }
 
-function check(): Promise<Checked[]> {
-  return new Promise((done, fail) => {
-    init(
-      {
-        start: root,
-        production: true,
-        excludePrivatePackages: true,
-        customFormat: {
-          name: '',
-          version: '',
-          licenses: '',
-          licenseText: '',
-          licenseFile: '',
-          path: '',
-        },
-      },
-      (err: Error | null, packages: Record<string, Checked>) =>
-        err ? fail(err) : done(Object.values(packages)),
-    );
-  });
+function ownLicense(dir: string): string | undefined {
+  const file = readdirSync(dir)
+    .sort()
+    .find(f => /^(licen[cs]e|copying)/i.test(f));
+  return file && readFileSync(join(dir, file), 'utf8').trim();
 }
 
-const id = (p: { name: string; version: string }) => `${p.name}@${p.version}`;
-// license-checker keeps one path per name@version, so match bundled copies by id.
 const bundled = new Map(
-  [...bundledPackageDirs()].map(d => {
-    const pkg = JSON.parse(readFileSync(join(d, 'package.json'), 'utf8'));
-    return [id(pkg), d] as const;
+  [...bundledPackageDirs()].map(dir => {
+    const pkg: Package = JSON.parse(
+      readFileSync(join(dir, 'package.json'), 'utf8'),
+    );
+    return [`${pkg.name}@${pkg.version}`, { ...pkg, dir }] as const;
   }),
 );
-const found = (await check()).filter(p => bundled.has(id(p)));
-const missing = [...bundled]
-  .filter(([key]) => !found.some(p => id(p) === key))
-  .map(([, d]) => d);
-if (missing.length) {
-  throw new Error(
-    `no license data for bundled packages: ${missing.join(', ')}`,
-  );
-}
-const notices = found
-  .map(p => {
-    const license = Array.isArray(p.licenses)
-      ? p.licenses.join(' OR ')
-      : p.licenses;
-    const own =
-      p.licenseFile && /^(licen[cs]e|copying)/i.test(basename(p.licenseFile))
-        ? p.licenseText?.trim()
-        : undefined;
+const notices = [...bundled]
+  .map(([id, { name, version, license, dir }]) => {
+    if (typeof license !== 'string') {
+      throw new Error(`no license field for ${id}`);
+    }
     const text =
-      own ||
+      ownLicense(dir) ||
       spdx[license]?.licenseText
         ?.trim()
-        .replace(placeholder, copyrights[p.name] ?? placeholder);
+        .replace(placeholder, copyrights[name] ?? placeholder);
     if (!text) {
-      throw new Error(
-        `no license text for ${p.name}@${p.version} (${license})`,
-      );
+      throw new Error(`no license text for ${id} (${license})`);
     }
     if (text.includes(placeholder)) {
       throw new Error(
-        `add a copyright line for ${p.name}, it ships no license file`,
+        `add a copyright line for ${name}, it ships no license file`,
       );
     }
-    return { name: p.name, version: p.version, license, text };
+    return { name, version, license, text };
   })
   .sort(
     (a, b) =>
