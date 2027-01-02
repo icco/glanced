@@ -6,6 +6,7 @@ import { subscribeDataChanged } from '../cards/events';
 import { listArchive } from '../cards/repo';
 import type { ArchiveRow } from '../cards/repo';
 import { CardSignalDots } from '../ui/CardSignalDots';
+import { SwipeArea } from '../ui/SwipeTabs';
 import type { Palette } from '../ui/theme';
 import { useStyles } from '../ui/theme';
 
@@ -33,30 +34,39 @@ export function ArchiveScreen({
   }, [load]);
 
   if (!rows.length) {
-    return <Text style={styles.empty}>Past Today cards show up here.</Text>;
+    return (
+      <SwipeArea>
+        <Text testID="archive" style={styles.empty}>
+          Past Today cards show up here.
+        </Text>
+      </SwipeArea>
+    );
   }
   return (
-    <FlatList
-      data={rows}
-      keyExtractor={r => r.card.id}
-      renderItem={({ item }) => (
-        <Pressable
-          testID={`archive-${item.card.id}`}
-          style={styles.row}
-          onPress={() => onOpen(item.card.id)}
-        >
-          <View>
-            <Text style={styles.date}>
-              {formatDate(item.card.date as string)}
-            </Text>
-            <Text style={styles.count}>
-              {`${item.done}/${item.total} done`}
-            </Text>
-          </View>
-          <CardSignalDots value={item.card.card_signal} />
-        </Pressable>
-      )}
-    />
+    <SwipeArea>
+      <FlatList
+        testID="archive"
+        data={rows}
+        keyExtractor={r => r.card.id}
+        renderItem={({ item }) => (
+          <Pressable
+            testID={`archive-${item.card.id}`}
+            style={styles.row}
+            onPress={() => onOpen(item.card.id)}
+          >
+            <View>
+              <Text style={styles.date}>
+                {formatDate(item.card.date as string)}
+              </Text>
+              <Text style={styles.count}>
+                {`${item.done}/${item.total} done`}
+              </Text>
+            </View>
+            <CardSignalDots value={item.card.card_signal} />
+          </Pressable>
+        )}
+      />
+    </SwipeArea>
   );
 }
 

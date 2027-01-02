@@ -34,6 +34,7 @@ import { loadReminders } from './src/reminders/store';
 import { startSync } from './src/sync/scheduler';
 import { getMeta, setMeta } from './src/db/meta';
 import { refreshWidgets } from './src/db/native';
+import { SwipeTabs } from './src/ui/SwipeTabs';
 import {
   ThemeModeProvider,
   ThemeProvider,
@@ -165,6 +166,10 @@ function Shell({ db }: { db: Db }) {
     setPage(null);
   };
 
+  const index = tabs.findIndex(t => t.key === tab);
+  const swipeTo = (i: number) =>
+    tabs[i] ? () => select(tabs[i].key) : undefined;
+
   const openSettings = () => {
     setLink(null);
     setSettings(true);
@@ -250,7 +255,9 @@ function Shell({ db }: { db: Db }) {
             </Pressable>
           )}
         </View>
-        <View style={styles.fill}>{body}</View>
+        <SwipeTabs onPrevious={swipeTo(index - 1)} onNext={swipeTo(index + 1)}>
+          {body}
+        </SwipeTabs>
         <View style={styles.tabs}>
           {tabs.map(t => (
             <Pressable

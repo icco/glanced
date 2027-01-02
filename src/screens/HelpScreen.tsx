@@ -29,6 +29,10 @@ const sections: { title: string; items: Item[] }[] = [
       ['Next', 'Things to do soon. One card that stays from day to day.'],
       ['Someday', 'Things to do eventually. Also stays from day to day.'],
       ['Archive', 'Past Today cards. Tap one to open it.'],
+      [
+        'Swipe',
+        'Swipe left or right anywhere but a filled line to switch tabs.',
+      ],
     ],
   },
   {
