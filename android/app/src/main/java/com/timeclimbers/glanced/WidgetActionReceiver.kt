@@ -9,7 +9,7 @@ import expo.modules.notifications.service.delegates.ExpoSchedulingDelegate
 
 class WidgetActionReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
-    if (intent.action !in ACTIONS) return
+    if (!accepts(intent)) return
     val pending = goAsync()
     Thread {
           try {
@@ -22,6 +22,8 @@ class WidgetActionReceiver : BroadcastReceiver() {
         }
         .start()
   }
+
+  internal fun accepts(intent: Intent): Boolean = intent.action in ACTIONS
 
   internal fun handle(context: Context, intent: Intent) {
     when (intent.action) {
