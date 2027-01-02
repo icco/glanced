@@ -51,13 +51,17 @@ jobs:
       - name: Install dependencies
         if: matrix.language == 'java-kotlin'
         run: pnpm install --frozen-lockfile
+      # CodeQL scans whatever compiles after init, so dependencies compile first.
+      - name: Compile dependencies
+        if: matrix.language == 'java-kotlin'
+        run: cd android && ./gradlew :app:compileDebugJavaWithJavac --no-daemon
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
-      - name: Compile Kotlin
+      - name: Compile app
         if: matrix.language == 'java-kotlin'
-        run: cd android && ./gradlew :app:compileDebugJavaWithJavac --no-daemon --no-build-cache
+        run: cd android && ./gradlew :app:compileDebugKotlin --rerun :app:compileDebugJavaWithJavac --rerun --no-daemon --no-build-cache -Pkotlin.compiler.execution.strategy=in-process
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:${{ matrix.language }}

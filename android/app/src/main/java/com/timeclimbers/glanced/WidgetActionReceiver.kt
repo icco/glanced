@@ -9,6 +9,7 @@ import expo.modules.notifications.service.delegates.ExpoSchedulingDelegate
 
 class WidgetActionReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
+    if (intent.action !in ACTIONS) return
     val pending = goAsync()
     Thread {
           try {
@@ -53,6 +54,16 @@ class WidgetActionReceiver : BroadcastReceiver() {
     const val EXTRA_WIDGET_ID = "widget_id"
     const val EXTRA_TAB = "tab"
     const val EXTRA_LINE_ID = "line_id"
+    private val ACTIONS =
+        setOf(
+            ACTION_TAB,
+            ACTION_CYCLE,
+            ACTION_MIDNIGHT,
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_DATE_CHANGED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+        )
 
     private fun broadcast(context: Context, code: Int, intent: Intent): PendingIntent =
         PendingIntent.getBroadcast(
